@@ -205,7 +205,7 @@
   <link rel="stylesheet" href="assets/css/variables.css?v=20260729">
   <link rel="stylesheet" href="assets/css/base.css?v=20260729">
   <link rel="stylesheet" href="assets/css/layout.css?v=20260729">
-  <link rel="stylesheet" href="assets/css/components.css?v=20260729">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261113">
   <link rel="stylesheet" href="assets/css/animations.css?v=20260729">
 </head>
 <body data-page="legal">
@@ -274,7 +274,7 @@
       <div class="container">
         <p class="breadcrumb"><a href="index.html">Home</a> / Cookie Policy</p>
         <h1>Cookie Policy</h1>
-        <p class="legal-prose__updated">Last updated: July 29, 2026</p>
+        <p class="legal-prose__updated">Last updated: November 13, 2026</p>
       </div>
     </section>
 
@@ -301,7 +301,8 @@
 
           <h2>What is stored</h2>
           <p>Verified by loading the site in a clean browser on 29 July 2026 and inspecting
-          browser storage before and after each choice.</p>
+          browser storage before and after each choice. The HubSpot entries were added on
+          13 November 2026 when live chat was introduced.</p>
           <div class="table-scroll">
             <table class="legal-table">
               <caption class="sr-only">Cookies and browser storage used by corstar.com</caption>
@@ -345,6 +346,24 @@
                   <td>First&nbsp;party</td>
                 </tr>
                 <tr>
+                  <td><code>messagesUtk</code></td>
+                  <td>Cookie</td>
+                  <td>HubSpot</td>
+                  <td>Set once the chat window loads, so the conversation you started stays with you as you move between pages and a reply can reach you.</td>
+                  <td>Live chat (optional)</td>
+                  <td>Six months.</td>
+                  <td>First&nbsp;party</td>
+                </tr>
+                <tr>
+                  <td><code>__hstc</code>, <code>__hssc</code>, <code>__hssrc</code>, <code>hubspotutk</code></td>
+                  <td>Cookies</td>
+                  <td>HubSpot</td>
+                  <td>HubSpot's visitor analytics: tell repeat visits apart and record which pages led to a chat. Set only when live chat is loaded <em>and</em> you have allowed analytics; otherwise the chat runs with HubSpot tracking switched off.</td>
+                  <td>Analytics (optional)</td>
+                  <td>Thirteen months, except <code>__hssc</code> (30 minutes) and <code>__hssrc</code> (end of session).</td>
+                  <td>First&nbsp;party</td>
+                </tr>
+                <tr>
                   <td>Set by Microsoft</td>
                   <td>Cookie and similar</td>
                   <td>Microsoft</td>
@@ -367,9 +386,31 @@
           above. We use it to see which pages people find useful and where they run into dead
           ends. Until you allow it, the Google Analytics script is never requested — it is not
           in the page waiting to run, it is added only after you agree.</p>
+          <p>If live chat is loaded as well, allowing analytics also turns on HubSpot's
+          visitor analytics, which sets the HubSpot cookies listed above. Without analytics
+          consent the chat still works, but it is loaded with HubSpot tracking switched off.</p>
           <p>You can also opt out of Google Analytics across all websites by installing the
           <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google
           Analytics Opt-out Browser Add-on</a>.</p>
+
+          <h2>Live chat</h2>
+          <p>Our chat window is provided by HubSpot. Because it is someone else's service inside
+          our page, loading it lets HubSpot see your request and set the conversation cookie
+          above. So, like the appointment scheduler, we do not load it until you ask. Until then
+          every page shows a small first-party <strong>Chat with us</strong> button that makes
+          no request to anyone:</p>
+          <ul>
+            <li>Pressing <strong>Chat with us</strong> loads the chat <strong>for that visit
+            only</strong>. This never changes your saved choice.</li>
+            <li>Allowing <em>Live chat</em> in the settings panel makes the chat window load
+            automatically on every page from then on.</li>
+          </ul>
+          <p>What you type in the chat, and the name, email address and company you give the
+          chat assistant, are stored in our HubSpot account so a member of our team can reply.
+          What happens to that information is described in our
+          <a href="privacy-policy.html">Privacy Policy</a>. If you would rather not use the
+          chat, you can <a href="mailto:info@corstar.com">email us</a> or call
+          <a href="tel:+19143472700">(914) 347-2700</a>.</p>
 
           <h2>Appointment scheduling</h2>
           <p>Our <a href="consultation.html">consultation page</a> can show a booking calendar
@@ -408,8 +449,12 @@
             button below.</li>
             <li>Turning a category off stops it loading from that point on. If the appointment
             scheduler is on screen at the time, it is removed immediately.</li>
-            <li>Turning analytics off also clears the Google Analytics cookies from this
-            browser. We cannot undo collection that already happened, and we do not claim to.</li>
+            <li>Turning analytics off also clears the Google Analytics and HubSpot analytics
+            cookies from this browser. We cannot undo collection that already happened, and we
+            do not claim to.</li>
+            <li>Turning live chat off removes the chat window and its conversation cookie.
+            Messages you already sent remain in our HubSpot account; see the Privacy Policy for
+            how to ask us to delete them.</li>
             <li>You can also clear cookies and site data through your browser's settings, which
             removes our preference record along with everything else. The banner will then
             appear again on your next visit.</li>
@@ -527,7 +572,7 @@
   <script src="assets/js/animations.js?v=20260729" defer></script>
   <script src="assets/js/microinteractions.js?v=20260729" defer></script>
 
-  <script src="assets/js/consent.js?v=20260729" defer></script>
+  <script src="assets/js/consent.js?v=20261113" defer></script>
 
 </body>
 </html>

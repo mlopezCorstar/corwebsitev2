@@ -6,8 +6,10 @@
  *
  * Two optional categories exist today:
  *
- *   analytics             Google Analytics 4 (G-KRHBHXTBMJ)
+ *   analytics             Google Analytics 4 (G-KRHBHXTBMJ), plus HubSpot visitor
+ *                         analytics once the chat widget is on the page
  *   appointmentScheduling Microsoft Bookings iframe on consultation.html
+ *   liveChat              HubSpot chat widget (website bot + shared inbox)
  *
  * Nothing in either category may touch the network before the visitor says so.
  * Necessary technology — the preference record itself — is always active and is
@@ -25,18 +27,27 @@
 (function () {
   'use strict';
 
-  var CONSENT_VERSION = 1;
+  var CONSENT_VERSION = 2;              // v2 (Nov 2026): added the liveChat category
   var STORAGE_KEY = 'corstar_consent_v1';
   var MAX_AGE_DAYS = 180;                 // re-ask after roughly six months
   var GA_MEASUREMENT_ID = 'G-KRHBHXTBMJ';
+  var HUBSPOT_LOADER_SRC = 'https://js-na2.hs-scripts.com/246992600.js';
 
   var CATEGORIES = [
     {
       key: 'analytics',
       label: 'Analytics',
       description: 'Lets us count visits and see which pages are useful, using ' +
-                   'Google Analytics. It sets cookies in your browser. We use ' +
-                   'it only to improve the site.'
+                   'Google Analytics and, when the chat widget is loaded, HubSpot. ' +
+                   'Both set cookies in your browser. We use them only to ' +
+                   'improve the site.'
+    },
+    {
+      key: 'liveChat',
+      label: 'Live chat',
+      description: 'Shows the chat window, provided by HubSpot, on every page so ' +
+                   'you can message us. HubSpot sets a cookie to keep your ' +
+                   'conversation together as you move between pages.'
     },
     {
       key: 'appointmentScheduling',
@@ -110,6 +121,7 @@
     Array.prototype.forEach.call(embeds(), function (host) {
       host.removeAttribute('data-one-time');
     });
+    chatOneTime = false;
     var record = { version: CONSENT_VERSION, updatedAt: new Date().toISOString() };
     for (var i = 0; i < CATEGORIES.length; i++) {
       var key = CATEGORIES[i].key;
@@ -120,6 +132,7 @@
     apply();
     document.dispatchEvent(new CustomEvent('corstar:consent', {
       detail: { analytics: record.analytics,
+                liveChat: record.liveChat,
                 appointmentScheduling: record.appointmentScheduling }
     }));
   }
@@ -158,6 +171,7 @@
 
     gtag('js', new Date());
     gtag('config', GA_MEASUREMENT_ID);
+    hubspotTracking(true);
   }
 
   /* Withdrawal cannot un-send what was already collected, and we do not claim
@@ -165,10 +179,15 @@
      this domain so the next visit starts without an identifier. */
   function unloadAnalytics() {
     gtag('consent', 'update', { analytics_storage: 'denied' });
+    hubspotTracking(false);
+    clearCookies(/^(_ga|__hs|hubspotutk)/);
+  }
+
+  function clearCookies(pattern) {
     var host = window.location.hostname;
     document.cookie.split(';').forEach(function (entry) {
       var name = entry.split('=')[0].trim();
-      if (!/^_ga/.test(name)) return;
+      if (!pattern.test(name)) return;
       ['/', window.location.pathname].forEach(function (path) {
         [host, '.' + host, ''].forEach(function (domain) {
           document.cookie = name + '=; Max-Age=0; path=' + path +
@@ -176,6 +195,92 @@
         });
       });
     });
+  }
+
+  /* ────────────────────────────────────────────────────────────
+     HubSpot chat. Like gtag.js, the HubSpot loader is never in the
+     markup. It is injected here when the visitor allows Live chat,
+     or presses the first-party "Chat with us" button for one visit.
+     HubSpot's own visitor analytics stay off (doNotTrack) unless the
+     Analytics category is allowed; the chat still works without it.
+     ──────────────────────────────────────────────────────────── */
+  var chatLoaded = false;
+  var chatOneTime = false;               // loaded by the button, this visit only
+  var launcher = null;
+
+  function hsp(args) {
+    (window._hsp = window._hsp || []).push(args);
+  }
+
+  function hubspotTracking(on) {
+    if (!chatLoaded) return;
+    if (on) hsp(['doNotTrack', { track: true }]);
+    else hsp(['doNotTrack']);
+  }
+
+  function loadChat(openNow) {
+    if (chatLoaded) {
+      if (openNow) openChat();
+      return;
+    }
+    chatLoaded = true;
+    if (!granted('analytics')) hsp(['doNotTrack']);
+    window.hsConversationsSettings = { loadImmediately: true };
+    window.hsConversationsOnReady = [function () {
+      hideLauncher();
+      if (openNow) openChat();
+    }];
+    var s = document.createElement('script');
+    s.id = 'hs-script-loader';
+    s.async = true;
+    s.defer = true;
+    s.src = HUBSPOT_LOADER_SRC;
+    document.head.appendChild(s);
+    hideLauncher();
+  }
+
+  function openChat() {
+    var api = window.HubSpotConversations;
+    if (api && api.widget) api.widget.open();
+  }
+
+  /* Withdrawal removes the widget and its conversation cookie. As with
+     analytics, messages already sent cannot be unsent. */
+  function unloadChat() {
+    if (!chatLoaded) return;
+    var api = window.HubSpotConversations;
+    if (api && api.widget) api.widget.remove();
+    var tag = document.getElementById('hs-script-loader');
+    if (tag) tag.remove();
+    chatLoaded = false;
+    chatOneTime = false;
+    clearCookies(/^(messagesUtk|__hs|hubspotutk)/);
+    showLauncher();
+  }
+
+  /* The first-party launcher stands in for the widget until it is allowed.
+     It makes no request and sets nothing; a press is a one-time exception,
+     like "Load for this visit" on a gated embed. */
+  function showLauncher() {
+    if (launcher) { launcher.hidden = false; return; }
+    launcher = document.createElement('button');
+    launcher.type = 'button';
+    launcher.className = 'chat-launcher';
+    launcher.setAttribute('aria-label', 'Chat with us. Opens the HubSpot chat window.');
+    launcher.innerHTML =
+      '<span class="chat-launcher__icon" aria-hidden="true">&#128172;</span>' +
+      '<span class="chat-launcher__label">Chat with us</span>';
+    launcher.addEventListener('click', function () {
+      chatOneTime = true;
+      launcher.classList.add('is-loading');
+      launcher.querySelector('.chat-launcher__label').textContent = 'Loading chat\u2026';
+      loadChat(true);
+    });
+    document.body.appendChild(launcher);
+  }
+
+  function hideLauncher() {
+    if (launcher) launcher.hidden = true;
   }
 
   /* ────────────────────────────────────────────────────────────
@@ -218,6 +323,10 @@
   function apply() {
     if (granted('analytics')) loadAnalytics();
     else if (analyticsLoaded) unloadAnalytics();
+
+    if (granted('liveChat')) loadChat(false);
+    else if (chatLoaded && !chatOneTime) unloadChat();
+    else if (!chatLoaded) showLauncher();
 
     Array.prototype.forEach.call(embeds(), function (host) {
       var category = host.getAttribute('data-consent-embed');

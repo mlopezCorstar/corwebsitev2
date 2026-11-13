@@ -1376,6 +1376,52 @@ body.has-consent-banner {
   .consent-banner { animation: none; }
 }
 
+/* ── Chat launcher ──
+   First-party stand-in for the HubSpot chat widget. It is pure markup and
+   CSS: nothing loads until the visitor either allows Live chat or presses
+   it. consent.js hides it as soon as the real widget is on the page. */
+.chat-launcher {
+  position: fixed;
+  right: var(--sp-4);
+  bottom: calc(var(--sp-4) + var(--consent-banner-height, 0px) + env(safe-area-inset-bottom, 0px));
+  z-index: calc(var(--z-nav) - 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-royal);
+  color: var(--c-white);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-royal);
+  transition: background var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
+}
+.chat-launcher:hover,
+.chat-launcher:focus-visible {
+  background: var(--c-royal-light);
+  transform: translateY(-1px);
+}
+.chat-launcher:focus-visible {
+  outline: 3px solid var(--c-steel-light);
+  outline-offset: 2px;
+}
+.chat-launcher.is-loading {
+  opacity: 0.8;
+  cursor: progress;
+}
+.chat-launcher__icon { font-size: 1.15rem; }
+@media (max-width: 600px) {
+  .chat-launcher__label { font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-launcher { transition: none; }
+  .chat-launcher:hover { transform: none; }
+}
+
 /* ── Preference dialog ── */
 .consent-dialog {
   position: fixed;
