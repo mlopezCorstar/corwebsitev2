@@ -190,7 +190,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Managed IT Services in Westchester, NY",
+          "name": "Managed IT Services",
           "item": "https://corstar.com/services/managed-it-services.html"
         }
       ]
@@ -198,8 +198,8 @@
     {
       "@type": "Service",
       "@id": "https://corstar.com/services/managed-it-services.html#service",
-      "name": "Managed IT Services in Westchester, NY",
-      "serviceType": "Managed IT Services in Westchester, NY",
+      "name": "Managed IT Services",
+      "serviceType": "Managed IT Services",
       "description": "Managed IT services in Westchester County since 1970. Proactive monitoring, cybersecurity, help desk, and compliance — all for one flat monthly fee.",
       "url": "https://corstar.com/services/managed-it-services.html",
       "provider": {
@@ -256,14 +256,12 @@
   <link rel="stylesheet" href="../assets/css/variables.css?v=9a2b167c31">
   <link rel="stylesheet" href="../assets/css/base.css?v=7637928ce0">
   <link rel="stylesheet" href="../assets/css/layout.css?v=d4cf4343ff">
-  <link rel="stylesheet" href="../assets/css/components.css?v=0d2c289324">
+  <link rel="stylesheet" href="../assets/css/components.css?v=2d3ef9ee01">
   <link rel="stylesheet" href="../assets/css/animations.css?v=54fa8799a0">
   <style>
     .service-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-16); align-items: start; }
     @media (max-width: 800px) { .service-detail-grid { grid-template-columns: 1fr; } }
-    .includes-list { list-style: none; padding: 0; margin: 0; }
     .includes-list li { padding: var(--sp-3) 0; border-bottom: 1px solid var(--c-gray-100); display: flex; gap: var(--sp-3); align-items: flex-start; font-size: var(--text-base); }
-    .includes-list li::before { content: '✓'; color: var(--c-royal); font-weight: 700; flex-shrink: 0; margin-top: 2px; }
     .stat-box { background: var(--bg-industry-card); color: var(--c-white); border: 2px solid var(--c-royal); border-radius: var(--radius); padding: var(--sp-8); box-shadow: var(--shadow-royal); text-align: center; }
     .stat-box .number { font-family: var(--font-head); font-size: var(--text-5xl); font-weight: 700; color: var(--c-steel); line-height: 1; }
     .stat-box .label { font-size: var(--text-sm); color: var(--c-gray-300); margin-top: var(--sp-2); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -356,6 +354,7 @@
             <p>As an experienced managed service provider (MSP), Corstar takes full responsibility for your business technology — monitoring, maintenance, security, and support — for a predictable monthly fee. We proactively manage your environment so problems are addressed before they become outages.</p>
             <p>Corstar Communications has been in business since 1970. We've seen every kind of IT failure, cyberattack, and technology transition imaginable. That experience is what you're getting when you work with us.</p>
             <p>Whether you have 5 employees or 500, our managed IT plans scale to match your business. No hidden costs, no surprise invoices — just reliable technology and a team that answers when you call.</p>
+            <p>New to managed IT? Our <a href="../resources/what-is-it-msp.html">guide to IT MSPs</a> compares managed IT with break-fix support, explains what drives the cost and lists what to ask when choosing a provider.</p>
             <div class="flex flex-wrap gap-4 mt-8">
               <span class="badge">HIPAA-Ready</span>
               <span class="badge">SOC 2 Aligned</span>
@@ -365,8 +364,8 @@
           </div>
           <div class="grid grid--3 gap-4">
             <div class="stat-box animate">
-              <div class="number">56</div>
-              <div class="label">Years in Business</div>
+              <div class="number">1970</div>
+              <div class="label">Founded</div>
             </div>
             <div class="stat-box animate">
               <div class="number">30min</div>
@@ -474,7 +473,7 @@
           </div>
           <div class="card card--dark animate">
             <div class="card__icon" aria-hidden="true">🏛️</div>
-            <h3>56 Years in Business</h3>
+            <h3>In Business Since 1970</h3>
             <p>Founded in 1970, Corstar has guided Westchester businesses through every major technology shift. We know what lasts.</p>
           </div>
         </div>
@@ -606,24 +605,14 @@
           <h2>Round Out Your IT Coverage</h2>
         </div>
         <div class="grid grid--3 animate-stagger">
-          <div class="card animate">
-            <div class="card__icon" aria-hidden="true">🌐</div>
-            <h3><a class="card__title-link" href="network-security.html">Network Assessment and Optimization</a></h3>
-            <p>Network performance, wireless coverage, documentation, and prioritized improvements for Westchester businesses.</p>
-            <a href="network-security.html" class="card__link">Learn more</a>
-          </div>
-          <div class="card animate">
-            <div class="card__icon" aria-hidden="true">☁️</div>
-            <h3><a class="card__title-link" href="cloud-solutions.html">Cloud Solutions</a></h3>
-            <p>Microsoft 365 and Azure migrations, cloud backup, and infrastructure management.</p>
-            <a href="cloud-solutions.html" class="card__link">Learn more</a>
-          </div>
-          <div class="card animate">
-            <div class="card__icon" aria-hidden="true">🔧</div>
-            <h3><a class="card__title-link" href="it-support.html">IT Project Management &amp; Implementation</a></h3>
-            <p>Structured planning and hands-on delivery for business technology projects.</p>
-            <a href="it-support.html" class="card__link">Learn more</a>
-          </div>
+          <!-- BEGIN:related-services ids="managed-security,ai-deployment,backup-management,network-assessment,cloud-solutions,it-project-management" (generated by scripts/build.pl; edit data/services.json instead) -->
+          <div class="card animate"><div class="card__icon" aria-hidden="true">🛡️</div><h3><a class="card__title-link" href="managed-security.html">Managed Security Services</a></h3><p>Ongoing threat monitoring, endpoint protection, and incident response across endpoints, email, network, and identity.</p><a href="managed-security.html" class="card__link" aria-label="Learn more about Managed Security Services">Learn more</a></div>
+          <div class="card animate"><div class="card__icon" aria-hidden="true">🤖</div><h3><a class="card__title-link" href="ai-security.html">AI Deployment &amp; Management</a></h3><p>Governed AI access, shadow AI eliminated, and your data kept inside the boundary.</p><a href="ai-security.html" class="card__link" aria-label="Learn more about AI Deployment &amp; Management">Learn more</a></div>
+          <div class="card animate"><div class="card__icon" aria-hidden="true">💾</div><h3><a class="card__title-link" href="backup-data-recovery.html">Backup &amp; Storage Management</a></h3><p>Reliable backups, managed storage, and tested recovery for your critical business data.</p><a href="backup-data-recovery.html" class="card__link" aria-label="Learn more about Backup &amp; Storage Management">Learn more</a></div>
+          <div class="card animate"><div class="card__icon" aria-hidden="true">🌐</div><h3><a class="card__title-link" href="network-security.html">Network Assessment and Optimization</a></h3><p>Identify bottlenecks, reliability gaps, and practical improvements across your network.</p><a href="network-security.html" class="card__link" aria-label="Learn more about Network Assessment and Optimization">Learn more</a></div>
+          <div class="card animate"><div class="card__icon" aria-hidden="true">☁️</div><h3><a class="card__title-link" href="cloud-solutions.html">Cloud Solutions</a></h3><p>Microsoft 365 migrations, Azure infrastructure, and cloud backup planned for minimal downtime.</p><a href="cloud-solutions.html" class="card__link" aria-label="Learn more about Cloud Solutions">Learn more</a></div>
+          <div class="card animate"><div class="card__icon" aria-hidden="true">🔧</div><h3><a class="card__title-link" href="it-support.html">IT Project Management &amp; Implementation</a></h3><p>Structured planning and hands-on implementation for technology changes from start to finish.</p><a href="it-support.html" class="card__link" aria-label="Learn more about IT Project Management &amp; Implementation">Learn more</a></div>
+          <!-- END:related-services -->
         </div>
       </div>
     </section>
