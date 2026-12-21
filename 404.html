@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/assets/css/variables.css?v=9a2b167c31">
   <link rel="stylesheet" href="/assets/css/base.css?v=7637928ce0">
   <link rel="stylesheet" href="/assets/css/layout.css?v=d4cf4343ff">
-  <link rel="stylesheet" href="/assets/css/components.css?v=28fdfb0157">
+  <link rel="stylesheet" href="/assets/css/components.css?v=f00c0777f8">
   <style>
     .error-page { min-height: calc(100vh - 64px); display: flex; align-items: center; padding-top: 64px; background: var(--c-forest-dark); color: var(--c-white); }
     .error-code { font-family: var(--font-mono); font-size: clamp(6rem, 20vw, 14rem); font-weight: 700; color: var(--c-royal); line-height: 1; opacity: 0.3; margin-bottom: var(--sp-4); letter-spacing: -0.04em; }
@@ -47,6 +47,9 @@
   <header class="nav" role="banner">
     <div class="nav__inner">
       <a class="nav__logo" href="/"><img src="/assets/images/corstar%20logo%20transparent.png" alt="Corstar Communications" width="1377" height="387"></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open menu" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
       <nav aria-label="Primary navigation">
         <ul class="nav__links" id="nav-menu">
           <li class="nav__item"><a href="/about.html">About</a></li>
@@ -93,9 +96,6 @@
         <a href="/consultation.html" class="btn btn--primary btn--sm" data-cta="header_consultation">Schedule a Consultation</a>
         <a href="/remote-support.html" class="btn btn--secondary btn--sm" data-cta="header_remote_support">Remote Support</a>
       </div>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open menu" aria-controls="nav-menu">
-        <span></span><span></span><span></span>
-      </button>
     </div>
   </header>
   <!-- END:site-header -->
@@ -114,7 +114,7 @@
     </section>
   </main>
 
-  <script src="/assets/js/main.js?v=c9b093dbd3" defer></script>
+  <script src="/assets/js/main.js?v=de9d2e3708" defer></script>
   <script src="/assets/js/consent.js?v=c61810ea17" defer></script>
   <script src="/assets/js/leads.js?v=30eae2d382" defer></script>
 

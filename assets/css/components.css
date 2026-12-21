@@ -165,6 +165,7 @@
 /* Mobile toggle */
 .nav__toggle {
   display: none;
+  order: 1;                  /* first in the source for keyboard order, last on screen */
   flex-direction: column;
   gap: 5px;
   width: 32px;
@@ -275,6 +276,38 @@
   .nav__cta-mobile .btn { width: 100%; justify-content: center; }
 }
 
+/* Escape hides a menu that hover or keyboard focus opened (WCAG 1.4.13).
+   main.js removes the class once the pointer and focus have left the item. */
+.nav__item--has-dropdown.is-dismissed > .nav__dropdown:not(.is-open) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (max-width: 1180px) {
+  .nav__item--has-dropdown.is-dismissed > .nav__dropdown:not(.is-open) { display: none; }
+}
+
+/* Without JavaScript the menu button cannot open the compact menu, so the
+   links sit in the page flow instead, every group expanded. The header stops
+   being sticky in that case so the longer list never covers the page. */
+@media (max-width: 1180px) and (scripting: none) {
+  .nav { position: relative; }
+  .nav__inner { flex-wrap: wrap; }
+  .nav__inner > nav { order: 2; flex-basis: 100%; }
+  .nav__toggle { display: none; }
+  .nav__links {
+    display: flex;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0 0 var(--sp-4);
+    border-bottom: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .nav__dropdown { display: block; }
+}
+
 
 /* ══════════════════════════════════════════
    BUTTONS — technical mono labels, soft lift
@@ -351,14 +384,18 @@
   border-color: var(--c-white);
   text-decoration: none;
 }
-/* Ghost buttons sit on light interior page-heroes — render as outlined blue */
+/* Ghost buttons sit on light interior page-heroes — render as outlined blue.
+   The cookie banner is white too: without this its "Choose Settings" button
+   was white on white and could not be seen. */
 .page-hero .btn--ghost,
-.hero .btn--ghost {
+.hero .btn--ghost,
+.consent-banner .btn--ghost {
   color: var(--c-royal);
   border-color: var(--c-royal);
 }
 .page-hero .btn--ghost:hover,
-.hero .btn--ghost:hover {
+.hero .btn--ghost:hover,
+.consent-banner .btn--ghost:hover {
   background: var(--on-light-royal);
   color: var(--c-royal);
   border-color: var(--c-royal);
@@ -992,6 +1029,17 @@ picture > source { display: none; }
   letter-spacing: 0;
   opacity: 0.8;
 }
+/* The same card on a light section (the Small Business page): it used to keep
+   the white text above and could not be read. Draw it like a standard card. */
+.section:not(.section--dark) .testimonial {
+  background: var(--c-white);
+  border-color: var(--c-outline-variant);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.section:not(.section--dark) .testimonial__quote,
+.section:not(.section--dark) .testimonial__author { color: var(--c-gray-900); }
+.section:not(.section--dark) .testimonial__company { color: var(--c-gray-600); opacity: 1; }
 
 
 /* ══════════════════════════════════════════
@@ -1068,6 +1116,11 @@ picture > source { display: none; }
 .accordion__panel.is-open {
   max-height: 1000px;
   padding: 0 var(--sp-6) var(--sp-6);
+}
+/* Without JavaScript the buttons cannot open answers, so show them all. */
+@media (scripting: none) {
+  .accordion__panel { max-height: none; padding: 0 var(--sp-6) var(--sp-6); }
+  .accordion__icon { display: none; }
 }
 
 

@@ -49,28 +49,15 @@
     const nav    = document.querySelector('.nav');
     if (!toggle || !nav) return;
 
-    toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('nav--open');
+    const isOpen = () => nav.classList.contains('nav--open');
+    // One place keeps the class, aria-expanded and the button's name in step.
+    function setMenu(open) {
+      nav.classList.toggle('nav--open', open);
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    });
+    }
 
-    // Close on outside click
-    document.addEventListener('click', (e) => {
-      if (!nav.contains(e.target) && nav.classList.contains('nav--open')) {
-        nav.classList.remove('nav--open');
-        toggle.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    // Close on Escape
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && nav.classList.contains('nav--open')) {
-        nav.classList.remove('nav--open');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.focus();
-      }
-    });
+    toggle.addEventListener('click', () => setMenu(!isOpen()));
 
     // Dropdown menus (click + keyboard accessible; hover is handled in CSS)
     const dropdownToggles = nav.querySelectorAll('.nav__dropdown-toggle');
@@ -82,22 +69,58 @@
         if (panel) panel.classList.remove('is-open');
       });
     }
+    // Escape also hides a menu that hover or focus opened, and brings focus
+    // back to its button rather than leaving it on a hidden link.
+    function dismissDropdowns() {
+      dropdownToggles.forEach((t) => {
+        const item = t.parentElement;
+        const panel = t.nextElementSibling;
+        if (panel && panel.contains(document.activeElement)) t.focus();
+        if (item.matches(':hover') || item.contains(document.activeElement)) item.classList.add('is-dismissed');
+      });
+      closeDropdowns(null);
+    }
     dropdownToggles.forEach((toggleBtn) => {
+      const item = toggleBtn.parentElement;
       const panel = toggleBtn.nextElementSibling;
       toggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const open = toggleBtn.getAttribute('aria-expanded') === 'true';
+        item.classList.remove('is-dismissed');
         closeDropdowns(toggleBtn);
         toggleBtn.setAttribute('aria-expanded', String(!open));
         if (panel) panel.classList.toggle('is-open', !open);
       });
+      item.addEventListener('mouseleave', () => {
+        if (!item.contains(document.activeElement)) item.classList.remove('is-dismissed');
+      });
+      item.addEventListener('focusout', (e) => {
+        if (!item.contains(e.relatedTarget) && !item.matches(':hover')) item.classList.remove('is-dismissed');
+      });
     });
-    // Close dropdowns on outside click or Escape
+
+    // Close on outside click
     document.addEventListener('click', (e) => {
-      if (!nav.contains(e.target)) closeDropdowns(null);
+      if (nav.contains(e.target)) return;
+      closeDropdowns(null);
+      if (isOpen()) setMenu(false);
     });
+
+    // Close the compact menu when keyboard focus moves on past it
+    nav.addEventListener('focusout', (e) => {
+      if (isOpen() && e.relatedTarget && !nav.contains(e.relatedTarget)) setMenu(false);
+    });
+
+    // Escape: close the compact menu (focus back on its button), else any dropdown
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeDropdowns(null);
+      if (e.key !== 'Escape') return;
+      if (isOpen()) {
+        closeDropdowns(null);
+        setMenu(false);
+        toggle.focus();
+      } else {
+        dismissDropdowns();
+      }
     });
 
     // Mark active page link (leaf links + their parent dropdown trigger)

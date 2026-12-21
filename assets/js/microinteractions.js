@@ -46,6 +46,9 @@
   function initForm(form) {
     if (form.dataset.formReady) return;          // never bind twice
     form.dataset.formReady = 'true';
+    // This script validates and shows its own messages. Without JavaScript the
+    // attribute is absent, so the browser's own required/email checks still apply.
+    form.noValidate = true;
 
     const fields = form.querySelectorAll('[required]');
     const submitButton = form.querySelector('button[type="submit"]');

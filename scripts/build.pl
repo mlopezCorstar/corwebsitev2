@@ -212,6 +212,11 @@ sub render_header {
   push @o, '    <div class="nav__inner">';
   push @o, sprintf('      <a class="nav__logo" href="/"><img src="%s" alt="%s" width="%d" height="%d"></a>',
     link_href($prefix, $logo->{path}), esc($logo->{alt}), $logo->{width}, $logo->{height});
+  # The menu button comes before the menu it opens, so Tab moves from the button
+  # into the links. CSS (order) still draws it at the right-hand end.
+  push @o, '      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open menu" aria-controls="nav-menu">';
+  push @o, '        <span></span><span></span><span></span>';
+  push @o, '      </button>';
   push @o, '      <nav aria-label="Primary navigation">';
   push @o, '        <ul class="nav__links" id="nav-menu">';
   for my $item (@{ $nav->{header}{items} }) {
@@ -249,9 +254,6 @@ sub render_header {
   push @o, '      <div class="nav__cta">';
   push @o, map { "        $_" } @cta;
   push @o, '      </div>';
-  push @o, '      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open menu" aria-controls="nav-menu">';
-  push @o, '        <span></span><span></span><span></span>';
-  push @o, '      </button>';
   push @o, '    </div>';
   push @o, '  </header>';
   return join("\n", @o);
