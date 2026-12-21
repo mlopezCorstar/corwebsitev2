@@ -1,0 +1,880 @@
+{
+  "_about" : "Phase 3 content and SEO checks (boilerplate replacement, related services, JSON-LD sync, statistics, llms.txt). Run against a local preview: powershell -File scripts/qa/browser-check.ps1 -Scenarios scripts/qa/scenarios-phase3.json -Out qa-phase3.json -BaseUrl http://127.0.0.1:8086 -ShotDir qa-shots. Third-party hosts are blocked as in Phase 2.",
+  "blockHosts" : [
+    "web3forms.com",
+    "googletagmanager.com",
+    "google-analytics.com",
+    "analytics.google.com",
+    "doubleclick.net",
+    "hs-scripts.com",
+    "hs-analytics.net",
+    "hs-banner.com",
+    "hscollectedforms.net",
+    "hsforms.com",
+    "hsforms.net",
+    "hubspot.com",
+    "hubapi.com",
+    "usemessages.com",
+    "hs-sites.com",
+    "office.com",
+    "office365.com",
+    "cloud.microsoft",
+    "microsoft.com",
+    "live.com",
+    "office.net",
+    "microsoftonline.com",
+    "beyondtrustcloud.com"
+  ],
+  "blockUrls" : [
+    "*web3forms.com*",
+    "*googletagmanager.com*",
+    "*google-analytics.com*",
+    "*analytics.google.com*",
+    "*doubleclick.net*",
+    "*hs-scripts.com*",
+    "*hs-analytics.net*",
+    "*hs-banner.com*",
+    "*hscollectedforms.net*",
+    "*hsforms.*",
+    "*hubspot.com*",
+    "*hubapi.com*",
+    "*usemessages.com*",
+    "*hs-sites.com*",
+    "*outlook.office.com*",
+    "*outlook.office365.com*",
+    "*microsoft.com*",
+    "*live.com*",
+    "*office.net*",
+    "*beyondtrustcloud.com*"
+  ],
+  "helpers" : "window.__qa = window.__qa || { events: function () { return Array.from(window.dataLayer || []).filter(function (a) { return a && a[0] === 'event'; }).map(function (a) { return a[1]; }); }, params: function (name) { return Array.from(window.dataLayer || []).filter(function (a) { return a && a[0] === 'event' && a[1] === name; }).map(function (a) { return a[2]; }); }, mock: function (status, body, delay) { window.__calls = window.__calls || []; window.fetch = function (url, opts) { var o = {}; if (opts && opts.body && opts.body.forEach) { opts.body.forEach(function (v, k) { if (k !== 'access_key') o[k] = String(v); }); } window.__calls.push({ url: String(url), fields: o }); return new Promise(function (r) { setTimeout(function () { r(new Response(JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } })); }, delay || 300); }); }; }, fill: function (form) { form.querySelectorAll('[required]').forEach(function (el) { if (el.type === 'checkbox') el.checked = true; else if (el.tagName === 'SELECT') { var o = Array.from(el.options).find(function (x) { return x.value; }); if (o) el.value = o.value; } else if (el.type === 'email') el.value = 'qa-test@example.com'; else if (el.type === 'tel') el.value = '555-010-0000'; else if (el.tagName === 'TEXTAREA') el.value = 'QA mocked submission - never sent'; else el.value = 'QA Tester'; }); }, noNav: function () { if (!window.__noNav) { window.__noNav = true; document.addEventListener('click', function (e) { e.preventDefault(); }); } }, overflow: function () { return document.documentElement.scrollWidth > window.innerWidth; }, wait: function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); } }; window.__qa.rel = function (doc) { doc = doc || document; var l = Array.from(doc.querySelectorAll('.section-label')).find(function (e) { return e.textContent.trim() === 'Related Services'; }); return l ? Array.from(l.closest('section').querySelectorAll('.card__title-link')).map(function (a) { return a.getAttribute('href'); }) : []; }; window.__qa.ld = function () { var out = []; document.querySelectorAll('script[type=\"application/ld+json\"]').forEach(function (s) { try { var j = JSON.parse(s.textContent); (j['@graph'] || [j]).forEach(function (n) { out.push(n); }); } catch (e) { out.push({ parseError: true }); } }); return out; }; true",
+  "noThirdPartyResponses" : true,
+  "scenarios" : [
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "h1" : 1,
+        "heroCta" : "../contact.html?intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-i-financial-services-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/financial-services.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-i-financial-services-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/financial-services.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "h1" : 1,
+        "heroCta" : "../contact.html?intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-i-insurance-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/insurance.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-i-insurance-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/insurance.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "h1" : 1,
+        "heroCta" : "../contact.html?intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-i-real-estate-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/real-estate.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-i-real-estate-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/real-estate.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "h1" : 1,
+        "heroCta" : "../contact.html?intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-i-construction-firms-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/construction-firms.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-i-construction-firms-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/construction-firms.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "h1" : 1,
+        "heroCta" : "../contact.html?intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-i-family-offices-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/family-offices.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-i-family-offices-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/family-offices.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "h1" : 1,
+        "heroCta" : "../contact.html?intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-i-professional-services-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/professional-services.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-i-professional-services-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/professional-services.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "h1" : 1,
+        "heroCta" : "../contact.html?intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-i-owner-operator-businesses-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/owner-operator-businesses.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-i-owner-operator-businesses-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/owner-operator-businesses.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "faqLd" : "__qa.ld().filter(function (n) { return n['@type'] === 'FAQPage'; }).reduce(function (a, n) { return a + (n.mainEntity || []).length; }, 0)",
+        "faqOpens" : "(function () { var t = document.querySelector('.accordion__trigger'); t.click(); return t.getAttribute('aria-expanded'); })()",
+        "faqVisible" : "document.querySelectorAll('.accordion[data-schema=\"faq\"] .accordion__item').length",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "serviceLd" : "(function () { var s = __qa.ld().find(function (n) { return n['@type'] === 'Service'; }); return s ? s.description === document.querySelector('meta[name=\"description\"]').content : 'no Service node'; })()",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "faqLd" : 3,
+        "faqOpens" : "true",
+        "faqVisible" : 3,
+        "h1" : 1,
+        "heroCta" : "../contact.html?service=backup-management&intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "serviceLd" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-s-backup-data-recovery-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/backup-data-recovery.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-s-backup-data-recovery-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/backup-data-recovery.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "faqLd" : "__qa.ld().filter(function (n) { return n['@type'] === 'FAQPage'; }).reduce(function (a, n) { return a + (n.mainEntity || []).length; }, 0)",
+        "faqOpens" : "(function () { var t = document.querySelector('.accordion__trigger'); t.click(); return t.getAttribute('aria-expanded'); })()",
+        "faqVisible" : "document.querySelectorAll('.accordion[data-schema=\"faq\"] .accordion__item').length",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "serviceLd" : "(function () { var s = __qa.ld().find(function (n) { return n['@type'] === 'Service'; }); return s ? s.description === document.querySelector('meta[name=\"description\"]').content : 'no Service node'; })()",
+        "tick" : "(function () { var li = document.querySelector('.includes-list li'); return li ? getComputedStyle(li, '::before').content.indexOf('\\u2713') >= 0 : 'no list'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "faqLd" : 3,
+        "faqOpens" : "true",
+        "faqVisible" : 3,
+        "h1" : 1,
+        "heroCta" : "../contact.html?service=compliance&intent=assessment",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "listStyle" : "none",
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "serviceLd" : true,
+        "tick" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-s-compliance-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/compliance.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "listStyle" : "(function () { var l = document.querySelector('.includes-list'); return l ? getComputedStyle(l).listStyleType : 'no list'; })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "listStyle" : "none",
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-s-compliance-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/compliance.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "boilerplate" : "document.body.innerText.indexOf('Technology Should Support the Way You Work') >= 0",
+        "descLen" : "document.querySelector('meta[name=\"description\"]').content.length <= 160",
+        "explainer" : "Array.from(document.querySelectorAll('.explainer h3')).map(function (h) { return h.textContent.replace(/\\u00a0/g, ' ').trim(); }).join(' | ')",
+        "faqLd" : "__qa.ld().filter(function (n) { return n['@type'] === 'FAQPage'; }).reduce(function (a, n) { return a + (n.mainEntity || []).length; }, 0)",
+        "faqOpens" : "(function () { var t = document.querySelector('.accordion__trigger'); t.click(); return t.getAttribute('aria-expanded'); })()",
+        "faqVisible" : "document.querySelectorAll('.accordion[data-schema=\"faq\"] .accordion__item').length",
+        "h1" : "document.querySelectorAll('h1').length",
+        "heroCta" : "(function () { var a = document.querySelector('.page-hero a.btn'); return a ? a.getAttribute('href') : null; })()",
+        "ldBreadcrumbMatchesVisible" : "(function () { var v = document.querySelector('.breadcrumb'); if (!v) return 'no visible breadcrumb'; var vis = v.textContent.replace(/\\u00a0/g, ' ').split('/').map(function (s) { return s.trim(); }).filter(Boolean); var bc = __qa.ld().find(function (n) { return n['@type'] === 'BreadcrumbList'; }); if (!bc) return 'no BreadcrumbList'; var names = bc.itemListElement.map(function (i) { return i.name; }); return names[names.length - 1] === vis[vis.length - 1]; })()",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "ogSync" : "document.querySelector('meta[property=\"og:description\"]').content === document.querySelector('meta[name=\"description\"]').content",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "serviceLd" : "(function () { var s = __qa.ld().find(function (n) { return n['@type'] === 'Service'; }); return s ? s.description === document.querySelector('meta[name=\"description\"]').content : 'no Service node'; })()"
+      },
+      "expect" : {
+        "boilerplate" : false,
+        "descLen" : true,
+        "explainer" : "Vulnerability Assessment | Penetration Test",
+        "faqLd" : 3,
+        "faqOpens" : "true",
+        "faqVisible" : 3,
+        "h1" : 1,
+        "heroCta" : "../contact.html?service=penetration-testing&intent=quote",
+        "ldBreadcrumbMatchesVisible" : true,
+        "ldWebPage" : true,
+        "ogSync" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "relResolve" : true,
+        "serviceLd" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-s-penetration-vulnerability-testing-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/penetration-vulnerability-testing.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "explainer" : "Array.from(document.querySelectorAll('.explainer h3')).map(function (h) { return h.textContent.replace(/\\u00a0/g, ' ').trim(); }).join(' | ')",
+        "h1" : "document.querySelectorAll('h1').length",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "explainer" : "Vulnerability Assessment | Penetration Test",
+        "h1" : 1,
+        "overflow" : false
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "mobile" : false,
+      "name" : "p3-s-penetration-vulnerability-testing-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/penetration-vulnerability-testing.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "allResolve" : "Promise.all(Array.from(document.querySelectorAll('[data-service-group] .card__title-link')).map(function (a) { return fetch(a.getAttribute('href')).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })",
+        "cards" : "document.querySelectorAll('[data-service-group] .card__title-link').length",
+        "h1" : "document.querySelectorAll('h1').length",
+        "overflow" : "__qa.overflow()",
+        "uniqueTargets" : "new Set(Array.from(document.querySelectorAll('[data-service-group] .card__title-link')).map(function (a) { return a.getAttribute('href'); })).size"
+      },
+      "expect" : {
+        "allResolve" : true,
+        "cards" : 17,
+        "h1" : 1,
+        "overflow" : false,
+        "uniqueTargets" : 17
+      },
+      "fullPage" : true,
+      "height" : 900,
+      "name" : "p3-services-hub-desktop",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/index.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "h1" : "document.querySelectorAll('h1').length",
+        "ldWebPage" : "(function () { var d = document.querySelector('meta[name=\"description\"]').content; return __qa.ld().some(function (n) { return /#webpage$/.test(n['@id'] || '') && n.description === d; }); })()",
+        "overflow" : "__qa.overflow()"
+      },
+      "expect" : {
+        "h1" : 1,
+        "ldWebPage" : true,
+        "overflow" : false
+      },
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-industries-hub-mobile",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "industries/index.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "firstStat" : "document.querySelector('.trust-stat').textContent.replace(/\\s+/g, ' ').trim()",
+        "noYearCount" : "document.body.textContent.indexOf('56 Years') < 0"
+      },
+      "expect" : {
+        "firstStat" : "1970 Founded",
+        "noYearCount" : true
+      },
+      "height" : 900,
+      "name" : "p3-home-founded-stat",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "founded" : "Array.from(document.querySelectorAll('.stat-box')).some(function (b) { return /1970/.test(b.textContent) && /Founded/.test(b.textContent); })",
+        "mspGuide" : "fetch(new URL(document.querySelector('main a[href$=\"what-is-it-msp.html\"]').getAttribute('href'), location.href)).then(function (r) { return r.status; })",
+        "noYearCount" : "document.querySelector('main').textContent.indexOf('56 Years') < 0",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })"
+      },
+      "expect" : {
+        "founded" : true,
+        "mspGuide" : 200,
+        "noYearCount" : true,
+        "relCount" : 6,
+        "relResolve" : true
+      },
+      "height" : 900,
+      "name" : "p3-managed-it-related",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/managed-it-services.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "dfsFaq" : "(function () { var t = Array.from(document.querySelectorAll('.accordion__item')).map(function (i) { return i.textContent; }).join(' '); return /500\\.5/.test(t) && /exemption/.test(t) && !/Yes\\. The regulation requires covered entities/.test(t); })()",
+        "dfsLd" : "__qa.ld().some(function (n) { return n['@type'] === 'FAQPage' && JSON.stringify(n).indexOf('500.5') >= 0; })",
+        "shield" : "fetch('/services/data-compliance.html').then(function (r) { return r.text(); }).then(function (t) { return t.indexOf('NYDPA') < 0 && t.indexOf('Data Privacy &amp; the SHIELD Act') >= 0; })"
+      },
+      "expect" : {
+        "dfsFaq" : true,
+        "dfsLd" : true,
+        "shield" : true
+      },
+      "height" : 900,
+      "name" : "p3-regulatory-wording",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/penetration-vulnerability-testing.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "noDwell" : "document.querySelector('main').textContent.indexOf('dwell time') < 0",
+        "noPercent" : "!/\\d+\\s*%/.test(document.querySelector('main').textContent)",
+        "overflow" : "__qa.overflow()",
+        "overview" : "document.querySelector('.page-hero a.btn--secondary').getAttribute('href') + ' | ' + document.querySelector('.page-hero a.btn--secondary').textContent.trim()",
+        "relCount" : "__qa.rel().length",
+        "relResolve" : "Promise.all(__qa.rel().map(function (h) { return fetch(h).then(function (r) { return r.status; }); })).then(function (s) { return s.every(function (x) { return x === 200; }); })"
+      },
+      "expect" : {
+        "noDwell" : true,
+        "noPercent" : true,
+        "overflow" : false,
+        "overview" : "cybersecurity.html | Cybersecurity Overview",
+        "relCount" : 3,
+        "relResolve" : true
+      },
+      "fullPage" : true,
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-managed-security-no-third-party-stats",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/managed-security.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "article" : "document.querySelector('main').textContent.indexOf('A IT assessment') < 0",
+        "noPercent" : "!/\\d+\\s*%/.test(document.querySelector('main').textContent)",
+        "relCount" : "__qa.rel().length"
+      },
+      "expect" : {
+        "article" : true,
+        "noPercent" : true,
+        "relCount" : 3
+      },
+      "height" : 900,
+      "name" : "p3-business-continuity-stats",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/business-continuity.html",
+      "width" : 1440
+    },
+    {
+      "checks" : {
+        "no43" : "document.querySelector('main').textContent.indexOf('43%') < 0",
+        "overflow" : "__qa.overflow()",
+        "relCount" : "__qa.rel().length",
+        "since1970" : "document.querySelector('main').textContent.indexOf('since 1970') >= 0"
+      },
+      "expect" : {
+        "no43" : true,
+        "overflow" : false,
+        "relCount" : 3,
+        "since1970" : true
+      },
+      "height" : 812,
+      "mobile" : true,
+      "name" : "p3-small-business-stats",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/it-solutions-small-business.html",
+      "width" : 375
+    },
+    {
+      "checks" : {
+        "failures" : "(function () {\n      var pages = ['services/ai-security.html','services/backup-data-recovery.html','services/business-continuity.html','services/cloud-migration.html','services/cloud-solutions.html','services/compliance.html','services/cybersecurity.html','services/data-compliance.html','services/it-solutions-small-business.html','services/it-support.html','services/managed-it-services.html','services/managed-security.html','services/microsoft-365-support.html','services/network-security.html','services/penetration-vulnerability-testing.html','services/remote-office-support.html','services/structured-cabling.html','industries/construction-firms.html','industries/family-offices.html','industries/financial-services.html','industries/healthcare.html','industries/insurance.html','industries/legal.html','industries/owner-operator-businesses.html','industries/professional-services.html','industries/real-estate.html','resources/what-is-it-msp.html'];\n      var bad = [];\n      return Promise.all(pages.map(function (p) {\n        var base = new URL('/' + p, location.origin);\n        return fetch(base).then(function (r) { return r.text(); }).then(function (t) {\n          var doc = new DOMParser().parseFromString(t, 'text/html');\n          var rel = __qa.rel(doc);\n          if (rel.length < 3) bad.push(p + ': ' + rel.length + ' related');\n          if (doc.querySelectorAll('h1').length !== 1) bad.push(p + ': h1 count');\n          Array.from(doc.querySelectorAll('.section-label')).forEach(function (l) {\n            var h = l.parentNode.querySelector('h2');\n            if (h && h.textContent.trim() === l.textContent.trim()) bad.push(p + ': heading repeats its label');\n          });\n          return Promise.all(rel.map(function (h) { var u = new URL(h, base); if (u.pathname === base.pathname) bad.push(p + ': links to itself'); return fetch(u).then(function (r) { if (r.status !== 200) bad.push(p + ': ' + h + ' ' + r.status); }); }));\n        });\n      })).then(function () { return bad.sort(); });\n    })()"
+      },
+      "expect" : {
+        "failures" : []
+      },
+      "height" : 800,
+      "name" : "p3-related-services-crawl",
+      "steps" : [
+        "var b = document.querySelector('[data-consent=\"reject\"]'); if (b) b.click(); true"
+      ],
+      "url" : "services/index.html",
+      "width" : 1280
+    },
+    {
+      "checks" : {
+        "indexLinks" : "/corstar\\.com\\/index\\.html/.test(document.body.textContent)",
+        "suite" : "document.body.textContent.indexOf('22 Saw Mill River Road, Suite 303, Hawthorne, NY 10532') >= 0",
+        "typo" : "/Assesment|a IT /.test(document.body.textContent)",
+        "yearCount" : "/56[- ]year/i.test(document.body.textContent)"
+      },
+      "expect" : {
+        "indexLinks" : false,
+        "suite" : true,
+        "typo" : false,
+        "yearCount" : false
+      },
+      "height" : 800,
+      "name" : "p3-llms-txt",
+      "url" : "llms.txt",
+      "width" : 1280
+    }
+  ]
+}
