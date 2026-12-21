@@ -10,8 +10,10 @@
 #   site-header, site-footer      <- data/navigation.json, data/services.json, data/industries.json, data/company.json
 #   social-meta                   <- the page's own <title>, meta description and canonical, plus data/company.json
 #   shared JSON-LD nodes          <- data/company.json (#organization, #localbusiness, #website)
+#   page JSON-LD nodes            <- the page's <title>/meta description (#webpage) and data/services.json (#service);
+#                                    the BreadcrumbList's last item is checked against the visible breadcrumb
 #   ?v= asset fingerprints        <- MD5 of each CSS/JS file, so browsers fetch changed files
-#   service-directory, industry-directory, service-options (only where a page has the markers)
+#   service-directory, industry-directory, service-options, related-services (only where a page has the markers)
 # and writes these files outright:
 #   sitemap.xml                   <- data/pages.json (lastmod moves only when a page's visible <main> text changes)
 #   legacy redirect stubs         <- data/redirects.json
@@ -87,6 +89,21 @@ sub esc_attr_text {
   $s =~ s/&(?![A-Za-z][A-Za-z0-9]*;|#[0-9]+;|#x[0-9A-Fa-f]+;)/&amp;/g;
   $s =~ s/"/&quot;/g;
   $s =~ s/</&lt;/g;
+  return $s;
+}
+# HTML text (tags and entities) -> plain text, for JSON-LD values. Core Perl has
+# no HTML::Entities, so this knows the entities the site actually uses.
+my %entity = (amp => '&', lt => '<', gt => '>', quot => '"', apos => "'", nbsp => "\x{a0}",
+  mdash => "\x{2014}", ndash => "\x{2013}", rsquo => "\x{2019}", lsquo => "\x{2018}",
+  rdquo => "\x{201d}", ldquo => "\x{201c}", hellip => "\x{2026}", middot => "\x{b7}", rarr => "\x{2192}", copy => "\x{a9}");
+sub plain_text {
+  my ($s) = @_;
+  $s =~ s/<[^>]*>//g;
+  $s =~ s/&#x([0-9A-Fa-f]+);/chr hex $1/ge;
+  $s =~ s/&#([0-9]+);/chr $1/ge;
+  $s =~ s/&([A-Za-z]+);/exists $entity{$1} ? $entity{$1} : "&$1;"/ge;
+  $s =~ s/\s+/ /g;
+  $s =~ s/^ | $//g;
   return $s;
 }
 
@@ -435,23 +452,86 @@ sub graph_spans {
   return @spans;
 }
 
+# Page-specific nodes kept in step with what the visitor sees:
+#   #webpage  name/description = the page's <title> and meta description
+#   #service  name/serviceType = the service name in data/services.json, description = meta description
+# and the BreadcrumbList's last item must match the visible breadcrumb.
+my %service_by_page = map { $_->{page} => $_ } @{ $svcdata->{services} };
+sub page_nodes {
+  my ($html, $page, $existing) = @_;
+  my ($title) = $html =~ m{<title>(.*?)</title>}s;
+  my ($desc)  = $html =~ m{<meta name="description" content="([^"]*)"};
+  my ($canon) = $html =~ m{<link rel="canonical" href="([^"]*)"};
+  return () unless defined $title && defined $desc && defined $canon;
+  ($title, $desc) = map { plain_text($_) } $title, $desc;
+  my %n;
+  my $ref = sub { my ($v) = @_; ref $v eq 'HASH' && $v->{'@id'} ? O('@id' => $v->{'@id'}) : $v };
+  if (my $wp = $existing->{"$canon#webpage"}) {
+    $n{"$canon#webpage"} = O(
+      '@type' => $wp->{'@type'}, '@id' => "$canon#webpage", url => $canon, name => $title, description => $desc,
+      isPartOf => $ref->($wp->{isPartOf}), about => $ref->($wp->{about}), inLanguage => $wp->{inLanguage},
+      ($wp->{breadcrumb} ? (breadcrumb => $ref->($wp->{breadcrumb})) : ()),
+    );
+  }
+  if (my $s = $service_by_page{$page}) {
+    push @errors, "$page: service page has no JSON-LD Service node ($canon#service)" unless $existing->{"$canon#service"};
+    $n{"$canon#service"} = O(
+      '@type' => 'Service', '@id' => "$canon#service", name => $s->{name}, serviceType => $s->{name}, description => $desc,
+      url => $canon, provider => O('@id' => "${base_url}#localbusiness"), areaServed => area(),
+    );
+  }
+  # The BreadcrumbList repeats the visible trail. Linked steps become items;
+  # an unlinked middle step (e.g. "Resources", which has no page) is shown but not marked up.
+  # Pages without a visible trail keep their hand-written Home > Page list.
+  my ($visible) = $html =~ m{<p class="breadcrumb">(.*?)</p>}s;
+  if ($existing->{"$canon#breadcrumb"} && defined $visible) {
+    my @parts = split m{\s+/\s+}, $visible;
+    my @items;
+    for my $i (0 .. $#parts) {
+      if ($i == $#parts) { push @items, [ plain_text($parts[$i]), $canon ]; last }
+      my ($href) = $parts[$i] =~ /href="([^"]*)"/;
+      push @items, [ plain_text($parts[$i]), abs_url($page, $href) ] if defined $href;
+    }
+    $n{"$canon#breadcrumb"} = O(
+      '@type' => 'BreadcrumbList', '@id' => "$canon#breadcrumb",
+      itemListElement => [ map { O('@type' => 'ListItem', position => $_ + 1, name => $items[$_][0], item => $items[$_][1]) } 0 .. $#items ],
+    );
+  }
+  return %n;
+}
+# Site-root-relative or page-relative href -> absolute URL on the canonical host.
+sub abs_url {
+  my ($page, $href) = @_;
+  return $base_url . substr($href, 1) if $href =~ m{^/};
+  my @dir = split m{/}, $page;
+  pop @dir;
+  for my $seg (split m{/}, $href) {
+    if    ($seg eq '..') { pop @dir }
+    elsif ($seg ne '.')  { push @dir, $seg }
+  }
+  return $base_url . join('/', @dir);
+}
+
 sub update_jsonld {
   my ($html, $page) = @_;
   return unless $$html =~ m{(<script type="application/ld\+json">\n?)(.*?)(</script>)}s;
   my ($open_end, $json) = ($+[1], $2);
   my $decoded = eval { $json_in->decode($json) };
   if (!$decoded) { push @errors, "$page: JSON-LD does not parse: $@"; return }
-  my @spans = graph_spans($json);
+  my @nodes = map { [ $_, $json_in->decode(substr($json, $_->[0], $_->[1])) ] } graph_spans($json);
+  my %existing = map { (($_->[1]{'@id'} // '') => $_->[1]) } @nodes;
+  my %page_node = page_nodes($$html, $page, \%existing);
   my %seen;
-  for my $span (reverse @spans) {
-    my $node = $json_in->decode(substr($json, $span->[0], $span->[1]));
+  for my $pair (reverse @nodes) {
+    my ($span, $node) = @$pair;
     my $id = $node->{'@id'} // '';
-    next unless $shared_node{$id};
+    my $new = $shared_node{$id} // $page_node{$id};
+    next unless $new;
     $seen{$id} = 1;
     my $line_start = rindex($json, "\n", $span->[0]) + 1;
     my $indent = substr($json, $line_start, $span->[0] - $line_start);
     $indent = '    ' if $indent =~ /\S/;
-    substr($json, $span->[0], $span->[1]) = enc($shared_node{$id}, $indent);
+    substr($json, $span->[0], $span->[1]) = enc($new, $indent);
   }
   $json_in->decode($json);    # dies if the rewrite broke the block
   $$html =~ s{(<script type="application/ld\+json">\n?).*?(</script>)}{$1$json$2}s;
@@ -473,8 +553,10 @@ sub render_service_directory {
   for my $g (@{ $svcdata->{groups} }) {
     for my $s (grep { $_->{group} eq $g->{id} } @{ $svcdata->{services} }) {
       my $href = rel_href($page, $s->{page}, $prefix);
-      push @o, sprintf('<div class="card animate" data-service-group="%s"><div class="card__icon" aria-hidden="true">%s</div><p class="card__group">%s</p><h2><a class="card__title-link" href="%s">%s</a></h2><p>%s</p><a href="%s" class="card__link" aria-label="Learn more about %s">Learn more</a></div>',
-        esc($g->{id}), $s->{icon}, esc($g->{label}), esc($href), esc($s->{name}), esc($s->{summary}), esc($href), esc($s->{name}));
+      # The group label is skipped where it would only repeat the title ("AI Deployment & Management").
+      my $group = index($s->{name}, $g->{label}) == 0 ? '' : sprintf('<p class="card__group">%s</p>', esc($g->{label}));
+      push @o, sprintf('<div class="card animate" data-service-group="%s"><div class="card__icon" aria-hidden="true">%s</div>%s<h2><a class="card__title-link" href="%s">%s</a></h2><p>%s</p><a href="%s" class="card__link" aria-label="Learn more about %s">Learn more</a></div>',
+        esc($g->{id}), $s->{icon}, $group, esc($href), esc($s->{name}), esc($s->{summary}), esc($href), esc($s->{name}));
     }
   }
   return join("\n          ", @o);
@@ -485,8 +567,26 @@ sub render_industry_directory {
   my @o;
   for my $i (@{ $inddata->{industries} }) {
     push @o, sprintf('<a href="%s" class="industry-card animate"><div class="industry-card__icon" aria-hidden="true">%s</div><h2>%s</h2><p>%s</p></a>',
-      esc(rel_href($page, $i->{page}, $prefix)), $i->{icon}, esc($i->{name}), esc($i->{summary}));
+      esc(rel_href($page, $i->{page}, $prefix)), $i->{icon}, esc($i->{navLabel} // $i->{name}), esc($i->{summary}));
   }
+  return join("\n          ", @o);
+}
+
+# Cross-links between related services. The page chooses which, in the marker:
+#   <!-- BEGIN:related-services ids="managed-security,compliance" (generated ...) -->
+# Name, icon, summary and link come from data/services.json, so they never drift.
+sub render_related_services {
+  my ($page, $prefix, $ids) = @_;
+  my @o;
+  for my $id (split /\s*,\s*/, $ids) {
+    my $s = $service{$id};
+    if (!$s) { push @errors, "$page: related-services lists unknown service '$id'"; next }
+    if ($s->{page} eq $page) { push @errors, "$page: related-services links the page to itself ($id)"; next }
+    my $href = rel_href($page, $s->{page}, $prefix);
+    push @o, sprintf('<div class="card animate"><div class="card__icon" aria-hidden="true">%s</div><h3><a class="card__title-link" href="%s">%s</a></h3><p>%s</p><a href="%s" class="card__link" aria-label="Learn more about %s">Learn more</a></div>',
+      $s->{icon}, esc($href), esc($s->{name}), esc($s->{summary}), esc($href), esc($s->{name}));
+  }
+  push @errors, "$page: related-services region lists no services" unless @o;
   return join("\n          ", @o);
 }
 
@@ -560,6 +660,9 @@ for my $p (@{ $pagedata->{pages} }) {
   replace_region(\$html, 'service-directory', render_service_directory($page, $prefix), undef, $page) if $html =~ /BEGIN:service-directory/;
   replace_region(\$html, 'industry-directory', render_industry_directory($page, $prefix), undef, $page) if $html =~ /BEGIN:industry-directory/;
   replace_region(\$html, 'service-options', render_service_options(), undef, $page) if $html =~ /BEGIN:service-options/;
+  if ($html =~ /<!-- BEGIN:related-services ids="([^"]*)"/) {
+    replace_region(\$html, 'related-services', render_related_services($page, $prefix, $1), undef, $page);
+  }
   $html =~ s{(assets/(?:css|js)/[\w.-]+\.(?:css|js))\?v=[\w.-]+}{"$1?v=" . asset_version($1)}ge;
   check_lead_links($html, $page);
 
@@ -623,6 +726,27 @@ HTML
   }
   push @o, '', '</urlset>', '';
   put_text('sitemap.xml', join("\n", @o));
+}
+
+# ---------------------------------------------------------------- llms.txt
+# llms.txt is written by hand, but it must list every service and industry
+# page, link only to real pages (by their canonical URL, not index.html),
+# and carry the full street address from data/company.json.
+if (-f 'llms.txt') {
+  my $llms = read_text('llms.txt');
+  my %linked;
+  while ($llms =~ m{\Q$base_url\E([^)\s]*)}g) {
+    my $path = $1;
+    $linked{$path} = 1;
+    push @errors, "llms.txt: link $base_url$path is not a page in data/pages.json" unless $path eq '' || $is_page{$path};
+    push @errors, "llms.txt: link $base_url$path should use the canonical URL without index.html" if $path =~ m{(?:^|/)index\.html$} && $path ne 'services/index.html' && $path ne 'industries/index.html';
+  }
+  for my $x (@{ $svcdata->{services} }, @{ $inddata->{industries} }) {
+    push @errors, "llms.txt: does not list $x->{page}" unless $linked{ $x->{page} };
+  }
+  my $street = $company->{address}{streetAddress};
+  push @errors, "llms.txt: address must match data/company.json ($street)" unless index($llms, $street) >= 0;
+  push @errors, "llms.txt: contains the 'Assesment' typo" if $llms =~ /Assesment/;
 }
 
 # ---------------------------------------------------------------- pages.json (hashes and dates)

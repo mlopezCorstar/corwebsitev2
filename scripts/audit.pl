@@ -126,8 +126,11 @@ for my $f (sort @files) {
   $r{spelling} = join ',', grep { $html =~ /\b\Q$_\E/ } qw(Assesment Assesments assesment);
 
   # Paragraph fingerprints for boilerplate detection (pages only).
+  # Cards generated from data/services.json (directories, related services)
+  # repeat one approved summary on purpose, so they are not counted here.
   if ($r{type} eq 'page') {
-    for my $p ($main =~ /<(?:p|li)\b[^>]*>(.*?)<\/(?:p|li)>/gis) {
+    (my $authored = $main) =~ s/<!-- BEGIN:(service-directory|industry-directory|related-services)\b.*?<!-- END:\1 -->//gs;
+    for my $p ($authored =~ /<(?:p|li)\b[^>]*>(.*?)<\/(?:p|li)>/gis) {
       my $t = text($p); next if length($t) < 60;
       $para_pages{$t}{$f} = 1;
     }
