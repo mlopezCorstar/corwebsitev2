@@ -10,13 +10,19 @@
     { "name": "...", "url": "...", "width": 375, "height": 812, "mobile": true,
       "fresh": true,                # clear cookies + storage for the origin first
       "javascript": true,           # false = run with JavaScript disabled
+      "reducedMotion": true,        # true = prefers-reduced-motion: reduce, false = no-preference,
+                                    # omitted = the machine's setting (Windows Server: reduce)
       "waitMs": 2500,
       "steps": [ "js expression run before the checks, e.g. a click" ],
       "screenshot": "path.png",     # optional, viewport screenshot
       "fullPage": false,
+      "dpr": 1,                     # device pixel ratio (srcset picks by it)
       "checks": { "label": "js expression returning a value" },
       "expect": { "label": expected value },   # optional; compared as JSON
       "blockUrls": [ "*example.com*" ],        # optional, added to the file-wide list
+      "noCache": false,             # true = load with the browser cache disabled
+      "throttle": { "latencyMs": 150, "downloadKbps": 1600, "uploadKbps": 750, "cpu": 4 },
+                                    # optional DevTools network/CPU throttling (lab only)
       "allowConsoleErrors": false }
   The file is either an array of scenarios or
     { "blockHosts": [ "example.com", ... ], "blockUrls": [ "*host*", ... ],
@@ -26,7 +32,8 @@
   Together they keep a test from reaching a live form endpoint, analytics, CRM
   or scheduler. "helpers" runs after each page load and again before checks.
   Results include each check's value, the URLs requested by the page (so a test
-  can assert that no third party was contacted), and console errors. A check
+  can assert that no third party was contacted), the bytes transferred, and
+  console errors. A check
   whose value differs from "expect", or a console error, is a failure: the
   script lists failures and exits 1.
 
@@ -154,6 +161,9 @@ function To-Json($v) { return (ConvertTo-Json -InputObject $v -Compress -Depth 1
 [void](Send-Command 'Page.enable')
 [void](Send-Command 'Network.enable')
 [void](Send-Command 'Runtime.enable')
+# A page driven over DevTools is not the focused window, so :focus and
+# :focus-visible styles would never apply. Make it behave like the active tab.
+[void](Send-Command 'Emulation.setFocusEmulationEnabled' @{ enabled = $true })
 
 try {
   foreach ($s in $list) {
@@ -162,17 +172,35 @@ try {
     $width = if ($s.width) { [int]$s.width } else { 1440 }
     $height = if ($s.height) { [int]$s.height } else { 900 }
     $mobile = [bool]$s.mobile
+    $dpr = if ($s.dpr) { [double]$s.dpr } else { 1 }
     $wait = if ($s.waitMs) { [int]$s.waitMs } else { 2500 }
 
     if ($s.fresh -ne $false) {
       [void](Send-Command 'Network.clearBrowserCookies')
       [void](Send-Command 'Storage.clearDataForOrigin' @{ origin = $origin; storageTypes = 'all' })
     }
-    [void](Send-Command 'Emulation.setDeviceMetricsOverride' @{ width = $width; height = $height; deviceScaleFactor = 1; mobile = $mobile })
+    [void](Send-Command 'Emulation.setDeviceMetricsOverride' @{ width = $width; height = $height; deviceScaleFactor = $dpr; mobile = $mobile })
     [void](Send-Command 'Emulation.setTouchEmulationEnabled' @{ enabled = $mobile })
     [void](Send-Command 'Emulation.setScriptExecutionDisabled' @{ value = ($s.javascript -eq $false) })
+    # true = reduce, false = no-preference, absent = the machine's own setting
+    # (Windows Server reports "reduce" because its animations are off by default).
+    $motion = if ($null -eq $s.reducedMotion) { '' } elseif ($s.reducedMotion) { 'reduce' } else { 'no-preference' }
+    [void](Send-Command 'Emulation.setEmulatedMedia' @{ features = @(@{ name = 'prefers-reduced-motion'; value = $motion }) })
     $block = @($globalBlock) + @($s.blockUrls | Where-Object { $_ })
     [void](Send-Command 'Network.setBlockedURLs' @{ urls = @($block) })
+    [void](Send-Command 'Network.setCacheDisabled' @{ cacheDisabled = [bool]$s.noCache })
+    if ($s.throttle) {
+      # DevTools throttling: kilobits per second converted to bytes per second.
+      $t = $s.throttle
+      [void](Send-Command 'Network.emulateNetworkConditions' @{
+          offline = $false; latency = [double]$t.latencyMs
+          downloadThroughput = [double]$t.downloadKbps * 1000 / 8
+          uploadThroughput = [double]$t.uploadKbps * 1000 / 8 })
+      [void](Send-Command 'Emulation.setCPUThrottlingRate' @{ rate = $(if ($t.cpu) { [double]$t.cpu } else { 1 }) })
+    } else {
+      [void](Send-Command 'Network.emulateNetworkConditions' @{ offline = $false; latency = 0; downloadThroughput = -1; uploadThroughput = -1 })
+      [void](Send-Command 'Emulation.setCPUThrottlingRate' @{ rate = 1 })
+    }
 
     $script:events.Clear()
     [void](Send-Command 'Page.navigate' @{ url = $url })
@@ -227,6 +255,11 @@ try {
       ForEach-Object { try { ([Uri]$_.params.response.url).Host } catch { $null } } |
       Where-Object { $_ -and $_ -ne ([Uri]$url).Host } | Select-Object -Unique)
 
+    # Bytes on the wire (headers + body as received) for every finished request.
+    $finished = @($script:events | Where-Object { $_.method -eq 'Network.loadingFinished' })
+    $transferBytes = [long]0
+    foreach ($f in $finished) { $transferBytes += [long]$f.params.encodedDataLength }
+
     $failed = @()
     if ($file -isnot [array] -and $file.noThirdPartyResponses -and $answered.Count) {
       $failed += ("third-party hosts answered: " + ($answered -join ', '))
@@ -246,6 +279,7 @@ try {
       passed = ($failed.Count -eq 0); failures = $failed
       steps = $stepOut; checks = $checks
       requestHosts = $hosts; requestCount = $requests.Count; thirdPartyResponses = $answered
+      transferBytes = $transferBytes; requestsFinished = $finished.Count
       consoleErrors = $consoleErrors
     }
     Write-Host ("{0}  {1}" -f $(if ($failed.Count) { 'FAIL' } else { 'ok  ' }), $s.name)
