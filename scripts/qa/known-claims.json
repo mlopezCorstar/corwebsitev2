@@ -1,0 +1,98 @@
+{
+  "_about" : "Response-time, SLA and recovery-time sentences found on the site by scripts/verify.pl. verify fails when a page gains one that is not listed here, so a new or reworded claim is reviewed before release. To register a reviewed claim, run `perl scripts/verify.pl --list-claims` and add its page and text here.",
+  "emails" : [],
+  "responseTimes" : [
+    {
+      "page" : "assets/js/microinteractions.js",
+      "text" : "We’ll follow up within one business day."
+    },
+    {
+      "page" : "about.html",
+      "text" : "We respond within one business hour."
+    },
+    {
+      "page" : "contact.html",
+      "text" : "Our Promise: We respond to all inquiries within one business day."
+    },
+    {
+      "page" : "contact.html",
+      "text" : "Response within 1 business hour"
+    },
+    {
+      "page" : "faq.html",
+      "text" : "Priority 1 issues (complete outages, active security incidents) receive a response within 1 hour."
+    },
+    {
+      "page" : "faq.html",
+      "text" : "Priority 2 issues (one person or system affected) are addressed within 4 business hours."
+    },
+    {
+      "page" : "faq.html",
+      "text" : "Routine requests are resolved within one business day."
+    },
+    {
+      "page" : "faq.html",
+      "text" : "We respond within one business hour."
+    },
+    {
+      "page" : "index.html",
+      "text" : "30min STD RESPONSE TIME"
+    },
+    {
+      "page" : "index.html",
+      "text" : "Critical issues are addressed within 1–4 hours depending on your service plan."
+    },
+    {
+      "page" : "index.html",
+      "text" : "Routine requests are resolved within one business day."
+    },
+    {
+      "page" : "index.html",
+      "text" : "We respond within one business hour."
+    },
+    {
+      "page" : "industries/index.html",
+      "text" : "We respond within one business hour."
+    },
+    {
+      "page" : "remote-support.html",
+      "text" : "Most issues are resolved within 30–60 minutes."
+    },
+    {
+      "page" : "resources/what-is-it-msp.html",
+      "text" : "Ask what their guaranteed response time is for critical issues — it should be 1–4 hours for outages."
+    },
+    {
+      "page" : "resources/what-is-it-msp.html",
+      "text" : "We respond within one business hour."
+    },
+    {
+      "page" : "services/ai-security.html",
+      "text" : "We respond within one business hour."
+    },
+    {
+      "page" : "services/business-continuity.html",
+      "text" : "30min target RTO for most Westchester business clients"
+    },
+    {
+      "page" : "services/business-continuity.html",
+      "text" : "RTO (Recovery Time Objective) is how quickly your business needs to be operational after a disruption — for example, \"we must be back online within 4 hours.\" RPO (Recovery Point Objective) is how much data loss is acceptable — for example, \"we cannot lose more than 1 hour of data.\" Defining your RTO and RPO drives every backup and recovery architecture decision."
+    },
+    {
+      "page" : "services/cybersecurity.html",
+      "text" : "We respond within one business hour."
+    },
+    {
+      "page" : "services/index.html",
+      "text" : "We respond within one business hour."
+    },
+    {
+      "page" : "services/managed-it-services.html",
+      "text" : "30min STD RESPONSE TIME"
+    },
+    {
+      "page" : "services/managed-it-services.html",
+      "text" : "Our average response time for Priority 1 incidents — server down, ransomware, complete outage — is under 1 hour."
+    }
+  ]
+}
