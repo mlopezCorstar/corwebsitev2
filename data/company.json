@@ -1,0 +1,69 @@
+{
+  "_about": "Single source of truth for company facts. scripts/build.pl writes these into every page's header, footer, social meta and shared JSON-LD nodes. Change a value only after the company has confirmed it.",
+  "name": "Corstar Communications",
+  "legalName": "Corstar Communications LLC",
+  "url": "https://corstar.com/",
+  "description": "Corstar Communications is a Westchester, NY IT Managed Service Provider (MSP) delivering network security, cloud solutions, structured cabling, and IT support since 1970.",
+  "foundingDate": "1970",
+  "telephone": "+1-914-347-2700",
+  "telephoneDisplay": "(914) 347-2700",
+  "telephoneHref": "tel:+19143472700",
+  "email": "info@corstar.com",
+  "emailHref": "mailto:info@corstar.com?subject=website%20inquiry",
+  "address": {
+    "streetAddress": "22 Saw Mill River Road, Suite 303",
+    "addressLocality": "Hawthorne",
+    "addressRegion": "NY",
+    "postalCode": "10532",
+    "addressCountry": "US"
+  },
+  "geo": {
+    "latitude": 41.0915932,
+    "longitude": -73.8151628
+  },
+  "logo": {
+    "path": "assets/images/corstar%20logo%20transparent.png",
+    "width": 1377,
+    "height": 387,
+    "alt": "Corstar Communications"
+  },
+  "shareImage": {
+    "path": "assets/images/corstar-share.png",
+    "width": 1200,
+    "height": 630,
+    "alt": "Corstar Communications logo"
+  },
+  "sameAs": [
+    "https://www.linkedin.com/company/corstar"
+  ],
+  "linkedin": "https://www.linkedin.com/company/corstar",
+  "priceRange": "$$",
+  "areaServed": [
+    { "type": "AdministrativeArea", "name": "Westchester County, NY" },
+    { "type": "State", "name": "New York" },
+    { "type": "State", "name": "New Jersey" },
+    { "type": "State", "name": "Connecticut" }
+  ],
+  "openingHours": [
+    {
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "08:00",
+      "closes": "18:00",
+      "label": "Monday \u2013 Friday",
+      "display": "8:00 AM \u2013 6:00 PM"
+    }
+  ],
+  "remoteSupport": {
+    "page": "remote-support.html",
+    "portal": "https://corstar.beyondtrustcloud.com/"
+  },
+  "bookings": {
+    "page": "consultation.html",
+    "url": "https://outlook.office.com/book/MeetwithMarcelofromCorstar@corstar.com/?ismsaljsauthenabled"
+  },
+  "footer": {
+    "tagline": "Westchester County's trusted IT Consulting and IT Managed Service Provider. Delivering reliable and comprehensive support to New York, New Jersey, and Connecticut Businesses since 1970.",
+    "copyrightName": "Corstar Communications",
+    "credit": "Website made in part by Logistics Consulting Services"
+  }
+}

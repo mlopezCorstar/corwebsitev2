@@ -1,0 +1,23 @@
+{
+  "_about": "Legacy URLs. GitHub Pages cannot send HTTP redirects, so scripts/build.pl writes a small stub at each 'from' path: a canonical link, a meta refresh and a script redirect that keeps the query string (UTM tags) and hash. 'to' is a site-root path. The title is copied from the destination page at build time.",
+  "redirects": [
+    { "from": "24x7x365-network-monitoring/index.html", "to": "services/managed-it-services.html" },
+    { "from": "ai-security.html", "to": "services/ai-security.html" },
+    { "from": "cloud-computing/index.html", "to": "services/cloud-solutions.html" },
+    { "from": "consultation/index.html", "to": "consultation.html" },
+    { "from": "email-messaging-and-archiving-solutions/index.html", "to": "services/microsoft-365-support.html" },
+    { "from": "free-network-analysis-and-security-assessment/index.html", "to": "services/managed-security.html" },
+    { "from": "hosted-email-services/index.html", "to": "services/microsoft-365-support.html" },
+    { "from": "locations/financial-services-it-westchester.html", "to": "industries/financial-services.html" },
+    { "from": "locations/healthcare-it-support-westchester.html", "to": "industries/healthcare.html" },
+    { "from": "locations/it-services-law-firms-westchester.html", "to": "industries/legal.html" },
+    { "from": "locations/it-services-new-rochelle.html", "to": "services/managed-it-services.html" },
+    { "from": "locations/it-services-tarrytown-ny.html", "to": "services/managed-it-services.html" },
+    { "from": "locations/it-support-mount-vernon.html", "to": "services/it-support.html" },
+    { "from": "locations/it-support-white-plains-ny.html", "to": "services/it-support.html" },
+    { "from": "locations/managed-it-services-yonkers.html", "to": "services/managed-it-services.html" },
+    { "from": "locations/nonprofit-it-support-westchester.html", "to": "industries/index.html" },
+    { "from": "structured-cabling-services/index.html", "to": "services/structured-cabling.html" },
+    { "from": "vendor-management/index.html", "to": "services/managed-it-services.html" }
+  ]
+}

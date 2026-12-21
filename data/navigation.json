@@ -1,0 +1,87 @@
+{
+  "_about": "Header and footer navigation. Links are site-root paths without a leading slash; the build adds the right prefix per page. A menu item can reference {\"service\": id}, {\"group\": id} or {\"industry\": id} from the other data files, with an optional \"label\" override.",
+  "header": {
+    "items": [
+      { "label": "About", "href": "about.html" },
+      {
+        "label": "Industries",
+        "id": "industries",
+        "lead": { "label": "All Industries", "href": "industries/index.html" },
+        "items": [
+          { "industry": "construction" },
+          { "industry": "financial-services" },
+          { "industry": "healthcare" },
+          { "industry": "insurance", "label": "Insurance + Real Estate" },
+          { "industry": "legal" },
+          { "industry": "professional-services" }
+        ]
+      },
+      {
+        "label": "Services",
+        "id": "services",
+        "lead": { "label": "All Services", "href": "services/index.html" },
+        "items": [
+          { "service": "ai-deployment" },
+          { "service": "cloud-solutions", "label": "Cloud & Network Solutions" },
+          { "service": "cybersecurity" },
+          { "service": "it-project-management" },
+          { "service": "remote-office-support" },
+          { "service": "small-business-it", "label": "Small Business" },
+          { "service": "structured-cabling" }
+        ]
+      },
+      {
+        "label": "Resources",
+        "id": "resources",
+        "items": [
+          { "label": "IT Freq. Asked Questions", "href": "faq.html" },
+          { "label": "What is an IT MSP", "href": "resources/what-is-it-msp.html" }
+        ]
+      }
+    ],
+    "cta": [
+      { "label": "REMOTE SUPPORT", "href": "remote-support.html", "style": "primary" }
+    ]
+  },
+  "footer": {
+    "services": [
+      { "label": "All Services", "href": "services/index.html" },
+      { "service": "ai-deployment" },
+      { "service": "backup-management", "label": "Backup Management" },
+      { "service": "disaster-recovery" },
+      { "service": "cloud-migration" },
+      { "service": "compliance" },
+      { "service": "cybersecurity" },
+      { "service": "data-compliance" },
+      { "service": "it-project-management", "label": "IT Project Management" },
+      { "service": "managed-it" },
+      { "service": "network-assessment", "label": "Network Assessments" },
+      { "service": "remote-office-support" },
+      { "service": "small-business-it" },
+      { "service": "structured-cabling" }
+    ],
+    "industries": [
+      { "label": "All Industries", "href": "industries/index.html" },
+      { "industry": "construction" },
+      { "industry": "family-offices" },
+      { "industry": "financial-services" },
+      { "industry": "healthcare" },
+      { "industry": "insurance" },
+      { "industry": "legal", "label": "Legal" },
+      { "industry": "owner-operator" },
+      { "industry": "professional-services" },
+      { "industry": "real-estate" }
+    ],
+    "resources": [
+      { "label": "IT Freq. Asked Questions", "href": "faq.html" },
+      { "label": "What is an IT MSP", "href": "resources/what-is-it-msp.html" },
+      { "label": "About Us", "href": "about.html" },
+      { "label": "Contact", "href": "contact.html" }
+    ],
+    "legal": [
+      { "label": "Privacy Policy", "href": "privacy-policy.html" },
+      { "label": "Cookie Policy", "href": "cookie-policy.html" },
+      { "label": "Terms of Service", "href": "terms-of-service.html" }
+    ]
+  }
+}
