@@ -218,7 +218,7 @@
   <link rel="stylesheet" href="../assets/css/variables.css?v=9a2b167c31">
   <link rel="stylesheet" href="../assets/css/base.css?v=7637928ce0">
   <link rel="stylesheet" href="../assets/css/layout.css?v=d4cf4343ff">
-  <link rel="stylesheet" href="../assets/css/components.css?v=2d3ef9ee01">
+  <link rel="stylesheet" href="../assets/css/components.css?v=28fdfb0157">
   <link rel="stylesheet" href="../assets/css/animations.css?v=54fa8799a0">
 </head>
 <body>
@@ -285,7 +285,11 @@
   <main id="main-content">
 
     <section class="page-hero page-hero--flush page-hero--media">
-      <img class="page-hero__media" src="../assets/images/industries1.jpg" alt="" aria-hidden="true" width="1800" height="1200" fetchpriority="high" decoding="async">
+      <picture>
+        <source media="(max-width: 900px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+        <source type="image/webp" srcset="../assets/images/industries1-640.webp 640w, ../assets/images/industries1-960.webp 960w, ../assets/images/industries1-1280.webp 1280w" sizes="(max-width: 1348px) 46vw, 620px">
+        <img class="page-hero__media" src="../assets/images/industries1.jpg" alt="" aria-hidden="true" width="1800" height="1200" fetchpriority="high" decoding="async">
+      </picture>
       <div class="container">
         <p class="breadcrumb"><a href="/">Home</a> / Industries</p>
         <h1>Industries We Serve</h1>

@@ -218,7 +218,7 @@
   <link rel="stylesheet" href="../assets/css/variables.css?v=9a2b167c31">
   <link rel="stylesheet" href="../assets/css/base.css?v=7637928ce0">
   <link rel="stylesheet" href="../assets/css/layout.css?v=d4cf4343ff">
-  <link rel="stylesheet" href="../assets/css/components.css?v=2d3ef9ee01">
+  <link rel="stylesheet" href="../assets/css/components.css?v=28fdfb0157">
   <link rel="stylesheet" href="../assets/css/animations.css?v=54fa8799a0">
 </head>
 <body>
@@ -316,8 +316,14 @@
           <div class="card animate" data-service-group="infrastructure"><div class="card__icon" aria-hidden="true">🌐</div><p class="card__group">Structured Cabling &amp; Infrastructure</p><h2><a class="card__title-link" href="network-security.html">Network Assessment and Optimization</a></h2><p>Identify bottlenecks, reliability gaps, and practical improvements across your network.</p><a href="network-security.html" class="card__link" aria-label="Learn more about Network Assessment and Optimization">Learn more</a></div>
           <div class="card animate" data-service-group="projects"><div class="card__icon" aria-hidden="true">🔧</div><h2><a class="card__title-link" href="it-support.html">IT Project Management &amp; Implementation</a></h2><p>Structured planning and hands-on implementation for technology changes from start to finish.</p><a href="it-support.html" class="card__link" aria-label="Learn more about IT Project Management &amp; Implementation">Learn more</a></div>
           <!-- END:service-directory -->
-          <img class="media-block services-layout__media services-layout__media--a" src="../assets/images/services1.jpg" alt="Corstar support engineers reviewing a client issue at their desks" width="1400" height="2489" loading="lazy" decoding="async">
-          <img class="media-block services-layout__media services-layout__media--b" src="../assets/images/services2.jpg" alt="A Corstar engineer working on network equipment in a server room" width="1400" height="2099" loading="lazy" decoding="async">
+          <picture>
+            <source type="image/webp" srcset="../assets/images/services1-480.webp 480w, ../assets/images/services1-720.webp 720w, ../assets/images/services1-1080.webp 1080w, ../assets/images/services1-1400.webp 1400w" sizes="(max-width: 1000px) calc(100vw - 2rem), 660px">
+            <img class="media-block services-layout__media services-layout__media--a" src="../assets/images/services1.jpg" alt="Corstar support engineers reviewing a client issue at their desks" width="1400" height="2489" decoding="async">
+          </picture>
+          <picture>
+            <source type="image/webp" srcset="../assets/images/services2-480.webp 480w, ../assets/images/services2-720.webp 720w, ../assets/images/services2-1080.webp 1080w, ../assets/images/services2-1400.webp 1400w" sizes="(max-width: 1000px) calc(100vw - 2rem), 1050px">
+            <img class="media-block services-layout__media services-layout__media--b" src="../assets/images/services2.jpg" alt="A Corstar engineer working on network equipment in a server room" width="1400" height="2099" loading="lazy" decoding="async">
+          </picture>
         </div>
       </div>
     </section>

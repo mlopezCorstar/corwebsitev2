@@ -51,6 +51,19 @@ sub resolve {
   my $trailing = $path =~ m{/$};
   return $p eq '' ? 'index.html' : $trailing ? "$p/index.html" : $p;
 }
+# srcset candidates are "URL [descriptor]" separated by commas, but a data: URL
+# contains a comma itself, so take each URL as one whitespace-free token.
+sub srcset_urls {
+  my $s = shift;
+  my @u;
+  while ($s =~ /\G[\s,]*(\S+)/gc) {
+    (my $url = $1) =~ s/,+$//;
+    push @u, $url;
+    $s =~ /\G[^,]*/gc;    # skip the width/density descriptor
+  }
+  return @u;
+}
+
 sub target_ok {
   my $p = shift;
   return 1 if $exists{$p};
@@ -138,7 +151,7 @@ for my $f (sort @files) {
 
   # Every internal reference: href, src, srcset entries.
   my @refs = ($html =~ /\b(?:href|src|data-src)\s*=\s*"([^"]*)"/gi);
-  push @refs, map { (split /\s+/, $_)[0] } map { split /\s*,\s*/ } ($html =~ /\bsrcset\s*=\s*"([^"]*)"/gi);
+  push @refs, map { srcset_urls($_) } ($html =~ /\bsrcset\s*=\s*"([^"]*)"/gi);
   my %seen;
   for my $ref (@refs) {
     next if $seen{$ref}++;

@@ -493,6 +493,15 @@
 /* ══════════════════════════════════════════
    MEDIA — inline photography
 ══════════════════════════════════════════ */
+/* <picture> only chooses the file (WebP size from srcset, JPEG fallback). It
+   generates no box, so the <img> inside stays the grid item, the absolutely
+   positioned layer or the block it was before, and every rule keyed to the
+   img's class keeps working. Its <source> children must not become empty grid
+   items either (that added row gaps on the services hub); hiding them does not
+   affect which file the browser picks. */
+picture { display: contents; }
+picture > source { display: none; }
+
 .media-block {
   display: block;
   width: 100%;
@@ -705,6 +714,22 @@
   .badge-strip__rule {
     height: 32px;
   }
+}
+/* On a phone the three-across row left each partner mark about 90px wide, which
+   shrank the OpenAI lockup's lettering to 9px. The Women-Owned mark keeps the top
+   row; the two partner marks share the row below. The flat OpenAI lockup gets
+   the wider column because its height comes only from its width. */
+@media (max-width: 520px) {
+  .badge-strip__inner {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: "featured featured" "left right";
+    row-gap: var(--sp-5);
+    column-gap: var(--sp-4);
+  }
+  .badge-strip__rule { display: none; }
+  .badge-strip__logo--featured { grid-area: featured; justify-self: center; width: auto; }
+  .badge-strip__logo:first-child { grid-area: left; }
+  .badge-strip__logo--compact { grid-area: right; height: auto; }
 }
 
 

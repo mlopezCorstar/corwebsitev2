@@ -203,7 +203,7 @@
   <link rel="stylesheet" href="assets/css/variables.css?v=9a2b167c31">
   <link rel="stylesheet" href="assets/css/base.css?v=7637928ce0">
   <link rel="stylesheet" href="assets/css/layout.css?v=d4cf4343ff">
-  <link rel="stylesheet" href="assets/css/components.css?v=2d3ef9ee01">
+  <link rel="stylesheet" href="assets/css/components.css?v=28fdfb0157">
   <link rel="stylesheet" href="assets/css/animations.css?v=54fa8799a0">
 </head>
 <body data-page="home">
@@ -272,7 +272,11 @@
 
     <!-- ══ HERO ══ -->
     <section class="hero" aria-label="Introduction">
-      <img class="hero__media" src="assets/images/home1.jpg" alt="" aria-hidden="true" width="1800" height="2700" fetchpriority="high" decoding="async">
+      <picture>
+        <source media="(max-width: 900px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+        <source type="image/webp" srcset="assets/images/home1-640.webp 640w, assets/images/home1-960.webp 960w, assets/images/home1-1280.webp 1280w" sizes="(max-width: 1348px) 46vw, 620px">
+        <img class="hero__media" src="assets/images/home1.jpg" alt="" aria-hidden="true" width="1800" height="2700" fetchpriority="high" decoding="async">
+      </picture>
       <div class="container">
         <span class="hero__eyebrow">Westchester County, NY &mdash; Since 1970</span>
         <span class="hero__services">AI &middot; Managed IT &middot; Cybersecurity &middot; Cabling &middot; Project Management</span>
@@ -320,11 +324,11 @@
     <!-- ══ AFFILIATIONS ══ -->
     <section class="badge-strip" aria-label="Certifications and partnerships">
       <div class="container badge-strip__inner">
-        <img class="badge-strip__logo" src="assets/images/badge-claude-partner-network.png" alt="Claude Partner Network" loading="lazy" decoding="async">
+        <img class="badge-strip__logo" src="assets/images/badge-claude-partner-network.png" alt="Claude Partner Network" width="314" height="108" loading="lazy" decoding="async">
         <span class="badge-strip__rule" aria-hidden="true"></span>
-        <img class="badge-strip__logo badge-strip__logo--featured" src="assets/images/badge-women-owned.png" alt="Certified Women-Owned Business" loading="lazy" decoding="async">
+        <img class="badge-strip__logo badge-strip__logo--featured" src="assets/images/badge-women-owned.png" alt="Certified Women-Owned Business" width="362" height="160" loading="lazy" decoding="async">
         <span class="badge-strip__rule" aria-hidden="true"></span>
-        <img class="badge-strip__logo badge-strip__logo--compact" src="assets/images/badge-openai-partner-network.png" alt="OpenAI Partner Network" loading="lazy" decoding="async">
+        <img class="badge-strip__logo badge-strip__logo--compact" src="assets/images/badge-openai-partner-network.png" alt="OpenAI Partner Network" width="442" height="44" loading="lazy" decoding="async">
       </div>
     </section>
 
@@ -401,7 +405,10 @@
 
     <!-- ══ STRUCTURED CABLING ══ -->
     <section class="section section--dark section--media home-cabling" aria-labelledby="cabling-heading">
-      <img class="section__media" src="assets/images/cabling1.jpg" alt="" aria-hidden="true" width="2400" height="1600" loading="lazy" decoding="async">
+      <picture>
+        <source type="image/webp" srcset="assets/images/cabling1-1200.webp 1200w, assets/images/cabling1-1800.webp 1800w, assets/images/cabling1-2400.webp 2400w" sizes="(max-width: 900px) 1000px, 100vw">
+        <img class="section__media" src="assets/images/cabling1.jpg" alt="" aria-hidden="true" width="2400" height="1600" loading="lazy" decoding="async">
+      </picture>
       <div class="container">
         <div class="section-header text-center">
           <h2 id="cabling-heading">Structured Cabling<span class="section-header__sub">Existing office renovations / New Office Buildouts</span></h2>
