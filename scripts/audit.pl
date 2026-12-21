@@ -20,8 +20,8 @@ my $out = 'docs/baseline';
 for (my $i = 0; $i < @ARGV; $i++) { $out = $ARGV[++$i] if $ARGV[$i] eq '--out'; }
 make_path($out);
 
-my @files = grep { /\.html$/ } split /\n/, `git ls-files`;
-my %exists = map { $_ => 1 } split /\n/, `git ls-files`;
+my @files = grep { /\.html$/ } split /\n/, `git ls-files --cached --others --exclude-standard`;
+my %exists = map { $_ => 1 } split /\n/, `git ls-files --cached --others --exclude-standard`;
 
 sub slurp { my $f = shift; open my $h, '<:raw', $f or die "$f: $!"; local $/; my $c = <$h>; close $h; utf8::decode($c); $c }
 sub text  { my $s = shift // ''; $s =~ s/<script\b.*?<\/script>//gis; $s =~ s/<[^>]+>/ /g; $s =~ s/&nbsp;/ /g; $s =~ s/&amp;/&/g; $s =~ s/&mdash;/—/g; $s =~ s/&ndash;/–/g; $s =~ s/&#?\w+;/ /g; $s =~ s/\s+/ /g; $s =~ s/^ | $//g; $s }

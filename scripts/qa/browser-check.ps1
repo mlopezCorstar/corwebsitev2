@@ -14,9 +14,21 @@
       "steps": [ "js expression run before the checks, e.g. a click" ],
       "screenshot": "path.png",     # optional, viewport screenshot
       "fullPage": false,
-      "checks": { "label": "js expression returning a value" } }
+      "checks": { "label": "js expression returning a value" },
+      "expect": { "label": expected value },   # optional; compared as JSON
+      "blockUrls": [ "*example.com*" ],        # optional, added to the file-wide list
+      "allowConsoleErrors": false }
+  The file is either an array of scenarios or
+    { "blockHosts": [ "example.com", ... ], "blockUrls": [ "*host*", ... ],
+      "helpers": "js", "scenarios": [ ... ] }
+  blockHosts (and their subdomains) fail DNS for the whole browser, iframes
+  included; blockUrls apply to every scenario's page (Network.setBlockedURLs).
+  Together they keep a test from reaching a live form endpoint, analytics, CRM
+  or scheduler. "helpers" runs after each page load and again before checks.
   Results include each check's value, the URLs requested by the page (so a test
-  can assert that no third party was contacted), and console errors.
+  can assert that no third party was contacted), and console errors. A check
+  whose value differs from "expect", or a console error, is a failure: the
+  script lists failures and exits 1.
 
   Windows PowerShell 5.1 or PowerShell 7; Chrome or Edge must be installed.
   Never submits forms or books appointments: scenarios only read the page.
@@ -44,11 +56,31 @@ if (-not $Chrome) {
 }
 if (-not $Chrome) { throw 'Chrome or Edge not found.' }
 
-$profileDir = Join-Path ([IO.Path]::GetTempPath()) ("corstar-qa-" + [guid]::NewGuid().ToString('N'))
-$proc = Start-Process -FilePath $Chrome -PassThru -ArgumentList @(
+$file = Get-Content -Raw -Encoding UTF8 $Scenarios | ConvertFrom-Json
+$globalBlock = @()
+$helpers = ''
+$blockHosts = @()
+if ($file -is [array]) { $list = $file }
+else {
+  $list = @($file.scenarios)
+  if ($file.blockUrls) { $globalBlock = @($file.blockUrls) }
+  if ($file.helpers) { $helpers = [string]$file.helpers }
+  if ($file.blockHosts) { $blockHosts = @($file.blockHosts) }
+}
+
+$chromeArgs = @(
   '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
-  '--no-default-browser-check', "--remote-debugging-port=$Port",
-  "--user-data-dir=$profileDir", 'about:blank')
+  '--no-default-browser-check', "--remote-debugging-port=$Port")
+if ($blockHosts.Count) {
+  # Browser-wide: unlike Network.setBlockedURLs this also covers cross-site
+  # iframes, which Chrome runs in their own process.
+  foreach ($h in $blockHosts) { if ($h -notmatch '^[A-Za-z0-9.-]+$') { throw "blockHosts: '$h' is not a host name" } }
+  $rules = ($blockHosts | ForEach-Object { "MAP $_ ~NOTFOUND, MAP *.$_ ~NOTFOUND" }) -join ', '
+  $chromeArgs += ('"--host-resolver-rules=' + $rules + '"')
+}
+$profileDir = Join-Path ([IO.Path]::GetTempPath()) ("corstar-qa-" + [guid]::NewGuid().ToString('N'))
+$chromeArgs += @("--user-data-dir=$profileDir", 'about:blank')
+$proc = Start-Process -FilePath $Chrome -PassThru -ArgumentList $chromeArgs
 
 function Get-Json($url) {
   for ($i = 0; $i -lt 40; $i++) {
@@ -111,11 +143,14 @@ function Invoke-Js([string]$expr) {
   if ($r.PSObject.Properties.Name -contains 'exceptionDetails') {
     return "JS ERROR: " + $r.exceptionDetails.exception.description
   }
-  return $r.result.value
+  # The comma keeps arrays intact: PowerShell would otherwise unroll an empty
+  # or one-item array into $null or its single element.
+  return , $r.result.value
 }
 
-$list = Get-Content -Raw -Encoding UTF8 $Scenarios | ConvertFrom-Json
 $results = @()
+$failures = New-Object System.Collections.ArrayList
+function To-Json($v) { return (ConvertTo-Json -InputObject $v -Compress -Depth 10) }
 [void](Send-Command 'Page.enable')
 [void](Send-Command 'Network.enable')
 [void](Send-Command 'Runtime.enable')
@@ -136,12 +171,15 @@ try {
     [void](Send-Command 'Emulation.setDeviceMetricsOverride' @{ width = $width; height = $height; deviceScaleFactor = 1; mobile = $mobile })
     [void](Send-Command 'Emulation.setTouchEmulationEnabled' @{ enabled = $mobile })
     [void](Send-Command 'Emulation.setScriptExecutionDisabled' @{ value = ($s.javascript -eq $false) })
+    $block = @($globalBlock) + @($s.blockUrls | Where-Object { $_ })
+    [void](Send-Command 'Network.setBlockedURLs' @{ urls = @($block) })
 
     $script:events.Clear()
     [void](Send-Command 'Page.navigate' @{ url = $url })
     Drain-Events $wait
 
     $stepOut = @()
+    if ($helpers -and $s.javascript -ne $false) { [void](Invoke-Js $helpers) }
     foreach ($step in @($s.steps)) {
       if (-not $step) { continue }
       $stepOut += Invoke-Js $step
@@ -149,6 +187,8 @@ try {
     }
 
     $checks = [ordered]@{}
+    # Again, in case a step navigated to another page.
+    if ($helpers -and $s.javascript -ne $false) { [void](Invoke-Js $helpers) }
     if ($s.checks) {
       foreach ($p in $s.checks.PSObject.Properties) {
         if ($s.javascript -eq $false) {
@@ -182,13 +222,34 @@ try {
         if ($_.method -eq 'Runtime.exceptionThrown') { $_.params.exceptionDetails.exception.description }
         else { ($_.params.args | ForEach-Object { $_.value }) -join ' ' } })
 
+    # Hosts that actually answered (a blocked request is announced but gets no response).
+    $answered = @($script:events | Where-Object { $_.method -eq 'Network.responseReceived' } |
+      ForEach-Object { try { ([Uri]$_.params.response.url).Host } catch { $null } } |
+      Where-Object { $_ -and $_ -ne ([Uri]$url).Host } | Select-Object -Unique)
+
+    $failed = @()
+    if ($file -isnot [array] -and $file.noThirdPartyResponses -and $answered.Count) {
+      $failed += ("third-party hosts answered: " + ($answered -join ', '))
+    }
+    if ($s.expect) {
+      foreach ($p in $s.expect.PSObject.Properties) {
+        $want = To-Json $p.Value
+        $got = if ($checks.Contains($p.Name)) { To-Json $checks[$p.Name] } else { '(no such check)' }
+        if ($want -ne $got) { $failed += ("{0}: expected {1}, got {2}" -f $p.Name, $want, $got) }
+      }
+    }
+    if ($consoleErrors.Count -and -not $s.allowConsoleErrors) { $failed += ("console errors: " + ($consoleErrors -join ' | ')) }
+    foreach ($m in $failed) { [void]$failures.Add(("{0} - {1}" -f $s.name, $m)) }
+
     $results += [ordered]@{
       name = $s.name; url = $url; width = $width; mobile = $mobile
+      passed = ($failed.Count -eq 0); failures = $failed
       steps = $stepOut; checks = $checks
-      requestHosts = $hosts; requestCount = $requests.Count
+      requestHosts = $hosts; requestCount = $requests.Count; thirdPartyResponses = $answered
       consoleErrors = $consoleErrors
     }
-    Write-Host ("ok  {0}" -f $s.name)
+    Write-Host ("{0}  {1}" -f $(if ($failed.Count) { 'FAIL' } else { 'ok  ' }), $s.name)
+    foreach ($m in $failed) { Write-Host ("      $m") }
   }
 }
 finally {
@@ -200,3 +261,8 @@ finally {
 
 $results | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $Out
 Write-Host "wrote $Out"
+if ($failures.Count) {
+  Write-Host ("{0} failure(s) in {1} scenario(s)." -f $failures.Count, $results.Count)
+  exit 1
+}
+Write-Host ("All {0} scenario(s) passed." -f $results.Count)
