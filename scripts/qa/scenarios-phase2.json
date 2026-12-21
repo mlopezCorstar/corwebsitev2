@@ -1,0 +1,402 @@
+{
+  "_about": "Phase 2 lead-flow checks. Run against a local preview: powershell -File scripts/qa/browser-check.ps1 -Scenarios scripts/qa/scenarios-phase2.json -Out qa-phase2.json -BaseUrl http://127.0.0.1:8086 -ShotDir qa-shots. Every third-party host is blocked and window.fetch is replaced before any submit, so no inquiry, analytics hit, CRM call or booking ever leaves the machine. Test values are obviously fake (example.com, 555 number).",
+  "noThirdPartyResponses": true,
+  "blockHosts": [
+    "web3forms.com",
+    "googletagmanager.com", "google-analytics.com", "analytics.google.com", "doubleclick.net",
+    "hs-scripts.com", "hs-analytics.net", "hs-banner.com", "hscollectedforms.net", "hsforms.com", "hsforms.net",
+    "hubspot.com", "hubapi.com", "usemessages.com", "hs-sites.com",
+    "office.com", "office365.com", "cloud.microsoft", "microsoft.com", "live.com", "office.net", "microsoftonline.com",
+    "beyondtrustcloud.com"
+  ],
+  "blockUrls": [
+    "*web3forms.com*",
+    "*googletagmanager.com*", "*google-analytics.com*", "*analytics.google.com*", "*doubleclick.net*",
+    "*hs-scripts.com*", "*hs-analytics.net*", "*hs-banner.com*", "*hscollectedforms.net*", "*hsforms.*",
+    "*hubspot.com*", "*hubapi.com*", "*usemessages.com*", "*hs-sites.com*",
+    "*outlook.office.com*", "*outlook.office365.com*", "*microsoft.com*", "*live.com*", "*office.net*",
+    "*beyondtrustcloud.com*"
+  ],
+  "helpers": "window.__qa = window.__qa || { events: function () { return Array.from(window.dataLayer || []).filter(function (a) { return a && a[0] === 'event'; }).map(function (a) { return a[1]; }); }, params: function (name) { return Array.from(window.dataLayer || []).filter(function (a) { return a && a[0] === 'event' && a[1] === name; }).map(function (a) { return a[2]; }); }, mock: function (status, body, delay) { window.__calls = window.__calls || []; window.fetch = function (url, opts) { var o = {}; if (opts && opts.body && opts.body.forEach) { opts.body.forEach(function (v, k) { if (k !== 'access_key') o[k] = String(v); }); } window.__calls.push({ url: String(url), fields: o }); return new Promise(function (r) { setTimeout(function () { r(new Response(JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } })); }, delay || 300); }); }; }, fill: function (form) { form.querySelectorAll('[required]').forEach(function (el) { if (el.type === 'checkbox') el.checked = true; else if (el.tagName === 'SELECT') { var o = Array.from(el.options).find(function (x) { return x.value; }); if (o) el.value = o.value; } else if (el.type === 'email') el.value = 'qa-test@example.com'; else if (el.type === 'tel') el.value = '555-010-0000'; else if (el.tagName === 'TEXTAREA') el.value = 'QA mocked submission - never sent'; else el.value = 'QA Tester'; }); }, noNav: function () { if (!window.__noNav) { window.__noNav = true; document.addEventListener('click', function (e) { e.preventDefault(); }); } }, overflow: function () { return document.documentElement.scrollWidth > window.innerWidth; }, wait: function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); } }; true",
+  "scenarios": [
+    {
+      "name": "p2-contact-routing-valid",
+      "url": "contact.html?service=structured-cabling&intent=quote&utm_source=newsletter&utm_medium=email&utm_campaign=dec%20promo&gclid=abc123&email=leak%40example.com",
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": {
+        "service": "document.getElementById('service_interest').value",
+        "noteText": "(function () { var n = document.querySelector('#contact-form [data-lead-context]'); return n.hidden ? null : n.textContent; })()",
+        "noteOk": "/^Requesting a quote for .+\\. You can change the service below\\.$/.test(document.querySelector('#contact-form [data-lead-context]').textContent.replace(/\\s+/g, ' '))",
+        "conversion": "document.querySelector('#contact-form [name=conversion_type]').value",
+        "context": "(function () { var f = document.getElementById('contact-form'); return ['form_id', 'source_page', 'landing_page', 'referrer'].map(function (k) { return f.elements[k].value; }).join('|'); })()",
+        "utm": "(function () { var f = document.getElementById('contact-form'); return ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].map(function (k) { var e = f.querySelector('input[type=hidden][name=' + k + ']'); return e ? e.value : 'absent'; }).join('|'); })()",
+        "unlistedParams": "!!document.querySelector('#contact-form input[type=hidden][name=gclid], #contact-form input[type=hidden][name=email]')",
+        "emailNotPrefilled": "document.getElementById('email').value",
+        "submissionId": "/^[0-9a-f-]{32,36}$/.test(document.querySelector('#contact-form [name=submission_id]').value)",
+        "nonConsentStorage": "Object.keys(localStorage).filter(function (k) { return !/consent/i.test(k); }).length + sessionStorage.length",
+        "cookies": "document.cookie",
+        "events": "__qa.events()"
+      },
+      "expect": {
+        "service": "structured-cabling",
+        "noteOk": true,
+        "conversion": "quote_request",
+        "context": "contact-page|/contact.html|/contact.html|none",
+        "utm": "newsletter|email|dec promo|absent|absent",
+        "unlistedParams": false,
+        "emailNotPrefilled": "",
+        "submissionId": true,
+        "nonConsentStorage": 0,
+        "cookies": "",
+        "events": []
+      }
+    },
+    {
+      "name": "p2-contact-routing-hostile",
+      "url": "contact.html?service=%3Cimg%20src%3Dx%20onerror%3Dwindow.__xss%3D1%3E&intent=%3Cscript%3Ewindow.__xss%3D2%3C%2Fscript%3E&utm_source=%3Cb%20id%3Dinj%3Ex%3C%2Fb%3E&utm_campaign=javascript%3Aalert(1)&next=https%3A%2F%2Fevil.example%2F&redirect=%2F%2Fevil.example",
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": {
+        "service": "document.getElementById('service_interest').value",
+        "noteHidden": "document.querySelector('#contact-form [data-lead-context]').hidden",
+        "conversion": "document.querySelector('#contact-form [name=conversion_type]').value",
+        "noScriptRan": "typeof window.__xss === 'undefined'",
+        "noInjectedMarkup": "!document.getElementById('inj') && !document.querySelector('img[src=\"x\"]')",
+        "utmFields": "document.querySelectorAll('#contact-form input[type=hidden][name^=utm_]').length",
+        "stayedHere": "location.host === '127.0.0.1:8086' && location.pathname === '/contact.html'"
+      },
+      "expect": {
+        "service": "",
+        "noteHidden": true,
+        "conversion": "inquiry",
+        "noScriptRan": true,
+        "noInjectedMarkup": true,
+        "utmFields": 0,
+        "stayedHere": true
+      }
+    },
+    {
+      "name": "p2-contact-routing-unknown-service",
+      "url": "contact.html?service=managed-it-xyz&intent=bogus",
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": {
+        "service": "document.getElementById('service_interest').value",
+        "noteHidden": "document.querySelector('#contact-form [data-lead-context]').hidden",
+        "conversion": "document.querySelector('#contact-form [name=conversion_type]').value"
+      },
+      "expect": { "service": "", "noteHidden": true, "conversion": "inquiry" }
+    },
+    {
+      "name": "p2-contact-from-service-page",
+      "url": "services/structured-cabling.html",
+      "steps": [
+        "document.querySelector('[data-consent=\"reject\"]').click(); true",
+        "document.querySelector('main a[data-cta=\"service_hero\"]').click(); true",
+        "new Promise(function (r) { setTimeout(function () { r(location.pathname + location.search); }, 1500); })"
+      ],
+      "checks": {
+        "page": "location.pathname + location.search",
+        "context": "(function () { var f = document.getElementById('contact-form'); return ['source_page', 'landing_page', 'referrer'].map(function (k) { return f.elements[k].value; }).join('|'); })()",
+        "service": "document.getElementById('service_interest').value",
+        "conversion": "document.querySelector('#contact-form [name=conversion_type]').value"
+      },
+      "expect": {
+        "page": "/contact.html?service=structured-cabling&intent=quote",
+        "context": "/services/structured-cabling.html|unknown|internal",
+        "service": "structured-cabling",
+        "conversion": "quote_request"
+      }
+    },
+    {
+      "name": "p2-submit-success-consent-rejected",
+      "url": "contact.html?service=cybersecurity&intent=assessment",
+      "steps": [
+        "document.querySelector('[data-consent=\"reject\"]').click(); true",
+        "(async function () { __qa.mock(200, { success: true, message: 'ok' }, 300); var f = document.getElementById('contact-form'); __qa.fill(f); window.__idBefore = f.elements.submission_id.value; f.requestSubmit(); f.requestSubmit(); await __qa.wait(900); return window.__calls.length; })()"
+      ],
+      "checks": {
+        "fetchCalls": "window.__calls.length",
+        "endpointHost": "new URL(window.__calls[0].url).host",
+        "sent": "(function () { var x = window.__calls[0].fields; return [x.form_id, x.conversion_type, x.service_interest, x.source_page, x.landing_page, x.referrer].join('|'); })()",
+        "subjectTagged": "/ \\[assessment_request \\u00b7 cybersecurity\\]$/.test(window.__calls[0].fields.subject)",
+        "sentIdWasPageId": "window.__calls[0].fields.submission_id === window.__idBefore",
+        "idRotated": "document.querySelector('#contact-form [name=submission_id]').value !== window.__idBefore",
+        "successShown": "(function () { var s = document.querySelector('#contact-form .form__status'); return !s.hidden && s.classList.contains('is-success'); })()",
+        "noteHiddenAfter": "document.querySelector('#contact-form [data-lead-context]').hidden",
+        "formReset": "document.getElementById('email').value",
+        "events": "__qa.events()",
+        "storage": "Object.keys(localStorage).filter(function (k) { return !/consent/i.test(k); }).length + sessionStorage.length"
+      },
+      "expect": {
+        "fetchCalls": 1,
+        "endpointHost": "api.web3forms.com",
+        "sent": "contact-page|assessment_request|cybersecurity|/contact.html|/contact.html|none",
+        "subjectTagged": true,
+        "sentIdWasPageId": true,
+        "idRotated": true,
+        "successShown": true,
+        "noteHiddenAfter": true,
+        "formReset": "",
+        "events": [],
+        "storage": 0
+      }
+    },
+    {
+      "name": "p2-submit-failure-consent-accepted",
+      "url": "contact.html?service=structured-cabling&intent=quote",
+      "steps": [
+        "document.querySelector('[data-consent=\"accept\"]').click(); true",
+        "(async function () { __qa.mock(200, { success: false, message: 'Rejected by provider' }, 100); var f = document.getElementById('contact-form'); __qa.fill(f); f.requestSubmit(); await __qa.wait(500); __qa.mock(500, { message: 'Server error' }, 100); f.requestSubmit(); await __qa.wait(500); return window.__calls.length; })()"
+      ],
+      "checks": {
+        "analyticsAllowed": "window.CorstarConsent.get('analytics')",
+        "fetchCalls": "window.__calls.length",
+        "errorShown": "(function () { var s = document.querySelector('#contact-form .form__status'); return !s.hidden && s.classList.contains('is-error') && !s.classList.contains('is-success'); })()",
+        "successEvents": "__qa.events().filter(function (n) { return /success/.test(n); })",
+        "idKept": "document.querySelector('#contact-form [name=submission_id]').value === window.__calls[0].fields.submission_id",
+        "valuesKept": "document.getElementById('email').value"
+      },
+      "expect": {
+        "analyticsAllowed": true,
+        "fetchCalls": 2,
+        "errorShown": true,
+        "successEvents": [],
+        "idKept": true,
+        "valuesKept": "qa-test@example.com"
+      }
+    },
+    {
+      "name": "p2-events-consent-accepted",
+      "url": "contact.html?service=structured-cabling&intent=quote",
+      "steps": [
+        "document.querySelector('[data-consent=\"accept\"]').click(); true",
+        "__qa.noNav(); document.querySelector('main a[data-cta=\"contact_path_booking\"]').click(); document.querySelector('.nav__cta a[data-cta=\"header_remote_support\"]').click(); document.querySelector('main .contact-paths a[href^=\"tel:\"]').click(); true",
+        "(async function () { __qa.mock(200, { success: true, message: 'ok' }, 200); var f = document.getElementById('contact-form'); __qa.fill(f); f.requestSubmit(); await __qa.wait(600); return window.__calls.length; })()"
+      ],
+      "checks": {
+        "ctaClicks": "__qa.params('cta_click').map(function (p) { return [p.cta_id, p.cta_intent, p.service_id, p.destination, p.page_path].join('|'); })",
+        "quoteSuccess": "__qa.params('quote_request_success')",
+        "contactSuccess": "__qa.params('contact_form_success').length",
+        "noVisitorDataInEvents": "JSON.stringify(Array.from(window.dataLayer)).search(/qa-test@example\\.com|QA Tester|555-010|never sent/)",
+        "gaTags": "document.querySelectorAll('script[src*=\"googletagmanager.com/gtag/js\"]').length",
+        "gaConfigs": "Array.from(window.dataLayer).filter(function (a) { return a && a[0] === 'config'; }).length",
+        "hubspotTags": "document.querySelectorAll('script[src*=\"hs-scripts.com\"]').length",
+        "leadsScripts": "document.querySelectorAll('script[src*=\"assets/js/leads.js\"]').length",
+        "noBookingConfirmed": "__qa.events().indexOf('booking_confirmed')"
+      },
+      "expect": {
+        "ctaClicks": [
+          "contact_path_booking|consultation|none|/consultation.html|/contact.html",
+          "header_remote_support|remote_support|none|/remote-support.html|/contact.html",
+          "phone_link|phone|none|tel|/contact.html"
+        ],
+        "quoteSuccess": [ { "form_id": "contact-page", "conversion_type": "quote_request", "service_id": "structured-cabling", "page_path": "/contact.html" } ],
+        "contactSuccess": 0,
+        "noVisitorDataInEvents": -1,
+        "gaTags": 1,
+        "gaConfigs": 1,
+        "hubspotTags": 1,
+        "leadsScripts": 1,
+        "noBookingConfirmed": -1
+      }
+    },
+    {
+      "name": "p2-home-routing",
+      "url": "index.html?service=structured-cabling&intent=quote",
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": {
+        "service": "document.getElementById('connect-service').value",
+        "fields": "(function () { var f = document.getElementById('connect-form'); return [f.elements.form_id.value, f.elements.conversion_type.value, f.elements.source_page.value].join('|'); })()",
+        "cablingLink": "document.querySelector('main a[data-cta=\"home_body\"]').getAttribute('href')"
+      },
+      "expect": {
+        "service": "structured-cabling",
+        "fields": "home-connect|quote_request|/",
+        "cablingLink": "contact.html?service=structured-cabling&intent=quote"
+      }
+    },
+    {
+      "name": "p2-every-form-has-lead-fields",
+      "url": "index.html",
+      "checks": {
+        "problems": "(async function () { var d = await (await fetch('/data/pages.json')).json(); var bad = []; var ids = {}; for (var i = 0; i < d.pages.length; i++) { var path = d.pages[i].path; var doc = new DOMParser().parseFromString(await (await fetch('/' + path)).text(), 'text/html'); doc.querySelectorAll('form').forEach(function (f) { if (!f.hasAttribute('data-lead-form')) { bad.push(path + ': form without data-lead-form'); return; } ['form_id', 'conversion_type', 'source_page', 'landing_page', 'referrer', 'submission_id'].forEach(function (k) { if (!f.querySelector('input[type=hidden][name=' + k + ']')) bad.push(path + ': missing ' + k); }); var id = (f.querySelector('input[name=form_id]') || {}).value; if (id) { if (ids[id]) bad.push(path + ': form_id ' + id + ' also on ' + ids[id]); ids[id] = path; } }); } return bad; })()",
+        "formCount": "(async function () { var d = await (await fetch('/data/pages.json')).json(); var n = 0; for (var i = 0; i < d.pages.length; i++) { var doc = new DOMParser().parseFromString(await (await fetch('/' + d.pages[i].path)).text(), 'text/html'); n += doc.querySelectorAll('form[data-lead-form]').length; } return n; })()"
+      },
+      "expect": { "problems": [], "formCount": 9 }
+    },
+    {
+      "name": "p2-service-page-form-submit",
+      "url": "services/cybersecurity.html?utm_source=linkedin",
+      "steps": [
+        "document.querySelector('[data-consent=\"accept\"]').click(); true",
+        "(async function () { __qa.mock(200, { success: true, message: 'ok' }, 200); var f = document.querySelector('form[data-lead-form]'); __qa.fill(f); f.requestSubmit(); await __qa.wait(600); return window.__calls.length; })()"
+      ],
+      "checks": {
+        "fetchCalls": "window.__calls.length",
+        "sent": "(function () { var x = window.__calls[0].fields; return [x.form_id, x.conversion_type, x.service_interest, x.source_page, x.landing_page, x.referrer, x.utm_source].join('|'); })()",
+        "subjectTagged": "/ \\[inquiry \\u00b7 cybersecurity\\]$/.test(window.__calls[0].fields.subject)",
+        "successEvents": "__qa.params('contact_form_success')",
+        "noVisitorDataInEvents": "JSON.stringify(Array.from(window.dataLayer)).search(/qa-test@example\\.com|QA Tester|555-010|never sent/)"
+      },
+      "expect": {
+        "fetchCalls": 1,
+        "sent": "cybersecurity-connect|inquiry|cybersecurity|/services/cybersecurity.html|/services/cybersecurity.html|none|linkedin",
+        "subjectTagged": true,
+        "successEvents": [ { "form_id": "cybersecurity-connect", "conversion_type": "inquiry", "service_id": "cybersecurity", "page_path": "/services/cybersecurity.html" } ],
+        "noVisitorDataInEvents": -1
+      }
+    },
+    {
+      "name": "p2-consultation-reject-then-load-once",
+      "url": "consultation.html",
+      "steps": [
+        "document.querySelector('[data-consent=\"reject\"]').click(); window.__saved = JSON.stringify(localStorage); true",
+        "document.querySelector('[data-consent=\"load-once\"]').click(); true"
+      ],
+      "checks": {
+        "iframeHost": "(function () { var i = document.querySelector('.consultation-frame iframe'); return i ? new URL(i.src).host : null; })()",
+        "savedChoiceUnchanged": "JSON.stringify(localStorage) === window.__saved",
+        "appointmentConsent": "window.CorstarConsent.get('appointmentScheduling')",
+        "analyticsConsent": "window.CorstarConsent.get('analytics')",
+        "events": "__qa.events()",
+        "directLink": "(function () { var a = document.querySelector('.consultation-help a[data-cta=\"booking_direct_link\"]'); return [new URL(a.href).host, a.target, a.rel].join('|'); })()",
+        "helpVisible": "document.querySelector('.consultation-help').getBoundingClientRect().height > 0"
+      },
+      "expect": {
+        "iframeHost": "outlook.office.com",
+        "savedChoiceUnchanged": true,
+        "appointmentConsent": false,
+        "analyticsConsent": false,
+        "events": [],
+        "directLink": "outlook.office.com|_blank|noopener noreferrer",
+        "helpVisible": true
+      }
+    },
+    {
+      "name": "p2-consultation-analytics-only-then-load-once",
+      "url": "consultation.html",
+      "steps": [
+        "document.querySelector('.consent-banner [data-consent=\"settings\"], [data-consent=\"settings\"]').click(); true",
+        "(function () { var a = document.getElementById('consent-analytics'); if (!a.checked) a.click(); var s = document.getElementById('consent-appointmentScheduling'); if (s.checked) s.click(); document.querySelector('[data-consent=\"save\"]').click(); return [window.CorstarConsent.get('analytics'), window.CorstarConsent.get('appointmentScheduling')].join('|'); })()",
+        "__qa.noNav(); document.querySelector('[data-consent=\"load-once\"]').click(); document.querySelector('.consultation-help a[data-cta=\"booking_direct_link\"]').click(); true"
+      ],
+      "checks": {
+        "consent": "[window.CorstarConsent.get('analytics'), window.CorstarConsent.get('appointmentScheduling')].join('|')",
+        "schedulerLoads": "__qa.params('booking_scheduler_load')",
+        "directLinkClick": "__qa.params('cta_click').map(function (p) { return [p.cta_id, p.cta_intent, p.destination].join('|'); })",
+        "noBookingConfirmed": "__qa.events().indexOf('booking_confirmed')"
+      },
+      "expect": {
+        "consent": "true|false",
+        "schedulerLoads": [ { "load_mode": "one_time", "page_path": "/consultation.html" } ],
+        "directLinkClick": [ "booking_direct_link|consultation|external" ],
+        "noBookingConfirmed": -1
+      }
+    },
+    {
+      "name": "p2-consultation-accept-all",
+      "url": "consultation.html",
+      "steps": ["document.querySelector('[data-consent=\"accept\"]').click(); true"],
+      "checks": {
+        "iframeHost": "(function () { var i = document.querySelector('.consultation-frame iframe'); return i ? new URL(i.src).host : null; })()",
+        "schedulerLoads": "__qa.params('booking_scheduler_load')"
+      },
+      "expect": {
+        "iframeHost": "outlook.office.com",
+        "schedulerLoads": [ { "load_mode": "saved_preference", "page_path": "/consultation.html" } ]
+      }
+    },
+    {
+      "name": "p2-consultation-returning-visitor",
+      "url": "consultation.html",
+      "fresh": false,
+      "checks": {
+        "iframeHost": "(function () { var i = document.querySelector('.consultation-frame iframe'); return i ? new URL(i.src).host : null; })()",
+        "schedulerLoads": "__qa.params('booking_scheduler_load')",
+        "gaTags": "document.querySelectorAll('script[src*=\"googletagmanager.com/gtag/js\"]').length",
+        "gaConfigs": "Array.from(window.dataLayer).filter(function (a) { return a && a[0] === 'config'; }).length"
+      },
+      "expect": {
+        "iframeHost": "outlook.office.com",
+        "schedulerLoads": [ { "load_mode": "saved_preference", "page_path": "/consultation.html" } ],
+        "gaTags": 1,
+        "gaConfigs": 1
+      }
+    },
+    {
+      "name": "p2-nav-footer-every-page",
+      "url": "index.html",
+      "checks": {
+        "missing": "(async function () { var d = await (await fetch('/data/pages.json')).json(); var paths = d.pages.map(function (p) { return p.path; }).concat(['404.html']); var bad = []; for (var i = 0; i < paths.length; i++) { var path = paths[i]; var html = await (await fetch('/' + path)).text(); var doc = new DOMParser().parseFromString(html, 'text/html'); var h = doc.querySelector('header.nav'); var f = doc.querySelector('footer.footer'); var need = { 'header Contact': h && h.querySelector('.nav__links a[href$=\"contact.html\"]'), 'header Schedule a Consultation': h && h.querySelector('.nav__cta a[href$=\"consultation.html\"]'), 'header Remote Support': h && h.querySelector('.nav__cta a[href$=\"remote-support.html\"]'), 'mobile Remote Support': h && h.querySelector('.nav__cta-mobile a[href$=\"remote-support.html\"]'), 'mobile Schedule a Consultation': h && h.querySelector('.nav__cta-mobile a[href$=\"consultation.html\"]'), 'one leads.js': doc.querySelectorAll('script[src*=\"assets/js/leads.js\"]').length === 1, 'one consent.js': doc.querySelectorAll('script[src*=\"assets/js/consent.js\"]').length === 1 }; if (path !== '404.html') { need['footer Remote Support'] = f && f.querySelector('a[href$=\"remote-support.html\"]'); need['footer Contact'] = f && f.querySelector('a[href$=\"contact.html\"]'); } Object.keys(need).forEach(function (k) { if (!need[k]) bad.push(path + ': ' + k); }); } return bad; })()",
+        "pagesChecked": "(async function () { var d = await (await fetch('/data/pages.json')).json(); return d.pages.length + 1; })()"
+      },
+      "expect": { "missing": [] }
+    },
+    {
+      "name": "p2-contact-no-js",
+      "url": "contact.html?service=structured-cabling&intent=quote",
+      "javascript": false,
+      "checks": {
+        "serviceOptions": "document.querySelectorAll('#service_interest option').length",
+        "serviceGroups": "document.querySelectorAll('#service_interest optgroup').length",
+        "hiddenDefaults": "(function () { var f = document.getElementById('contact-form'); return [f.elements.source_page.value, f.elements.conversion_type.value].join('|'); })()",
+        "pathsVisible": "document.querySelectorAll('.contact-paths a').length"
+      },
+      "expect": { "serviceGroups": 7, "hiddenDefaults": "unknown|inquiry" }
+    },
+    {
+      "name": "p2-consultation-no-js",
+      "url": "consultation.html",
+      "javascript": false,
+      "checks": {
+        "directLink": "!!document.querySelector('.consultation-help a[href^=\"https://outlook.office.com/book/\"]')",
+        "helpVisible": "document.querySelector('.consultation-help').getBoundingClientRect().height > 0"
+      },
+      "expect": { "directLink": true, "helpVisible": true }
+    },
+    {
+      "name": "p2-contact-375", "url": "contact.html?service=managed-it&intent=assessment", "width": 375, "height": 812, "mobile": true, "fullPage": true,
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": { "overflow": "__qa.overflow()" }, "expect": { "overflow": false }
+    },
+    {
+      "name": "p2-contact-375-menu", "url": "contact.html", "width": 375, "height": 812, "mobile": true,
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true", "document.querySelector('.nav__toggle').click(); true"],
+      "checks": { "overflow": "__qa.overflow()", "menuOpen": "document.querySelector('.nav__toggle').getAttribute('aria-expanded')" },
+      "expect": { "overflow": false, "menuOpen": "true" }
+    },
+    {
+      "name": "p2-consultation-375", "url": "consultation.html", "width": 375, "height": 812, "mobile": true, "fullPage": true,
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": { "overflow": "__qa.overflow()" }, "expect": { "overflow": false }
+    },
+    {
+      "name": "p2-contact-1024", "url": "contact.html", "width": 1024, "height": 768,
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": { "overflow": "__qa.overflow()", "compactMenu": "getComputedStyle(document.querySelector('.nav__toggle')).display !== 'none'" },
+      "expect": { "overflow": false, "compactMenu": true }
+    },
+    {
+      "name": "p2-contact-1280", "url": "contact.html", "width": 1280, "height": 800,
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": { "overflow": "__qa.overflow()", "compactMenu": "getComputedStyle(document.querySelector('.nav__toggle')).display !== 'none'" },
+      "expect": { "overflow": false, "compactMenu": false }
+    },
+    {
+      "name": "p2-contact-1366", "url": "contact.html", "width": 1366, "height": 768,
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": { "overflow": "__qa.overflow()", "compactMenu": "getComputedStyle(document.querySelector('.nav__toggle')).display !== 'none'" },
+      "expect": { "overflow": false, "compactMenu": false }
+    },
+    {
+      "name": "p2-contact-1440", "url": "contact.html", "width": 1440, "height": 900,
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": { "overflow": "__qa.overflow()", "compactMenu": "getComputedStyle(document.querySelector('.nav__toggle')).display !== 'none'" },
+      "expect": { "overflow": false, "compactMenu": false }
+    },
+    {
+      "name": "p2-service-page-375", "url": "services/structured-cabling.html", "width": 375, "height": 812, "mobile": true,
+      "steps": ["document.querySelector('[data-consent=\"reject\"]').click(); true"],
+      "checks": { "overflow": "__qa.overflow()" }, "expect": { "overflow": false }
+    }
+  ]
+}
