@@ -10,7 +10,7 @@
     { "id": "legal", "label": "Legal" }
   ],
   "pages": [
-    { "path": "index.html", "section": "core", "changefreq": "monthly", "priority": "1.0", "lastmod": "2026-12-01", "contentHash": "98f6d0cce29cb64b48473d5d56c7ae04" },
+    { "path": "index.html", "section": "core", "changefreq": "monthly", "priority": "1.0", "lastmod": "2026-12-21", "contentHash": "e45b14470900deb10d1c8c0bddcb125f" },
     { "path": "services/index.html", "section": "hubs", "changefreq": "monthly", "priority": "0.9", "lastmod": "2026-12-01", "contentHash": "6213efcbc8d562719a5046d9e9c92086" },
     { "path": "industries/index.html", "section": "hubs", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-08-04", "contentHash": "4bbe7210406bfce57e76b4b5e4dc83ac" },
     { "path": "services/ai-security.html", "section": "services", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-08-04", "contentHash": "b116bf55e990bf76ba522f1c092c4c91" },
@@ -42,8 +42,8 @@
     { "path": "faq.html", "section": "resources", "changefreq": "monthly", "priority": "0.7", "lastmod": "2026-08-04", "contentHash": "9413ab816064e4601d0cd07ca53aa6f0" },
     { "path": "resources/what-is-it-msp.html", "section": "resources", "changefreq": "yearly", "priority": "0.8", "lastmod": "2026-08-04", "contentHash": "e0c0848daeb4b01dfa722452835b2ab8" },
     { "path": "about.html", "section": "company", "changefreq": "yearly", "priority": "0.7", "lastmod": "2026-08-04", "contentHash": "061046e5fa24846e1d7b2b7b323310a5" },
-    { "path": "consultation.html", "section": "company", "changefreq": "yearly", "priority": "0.5", "lastmod": "2026-07-29", "contentHash": "7f519b3c769f46e92438e5dbe0e0a059" },
-    { "path": "contact.html", "section": "company", "changefreq": "yearly", "priority": "0.7", "lastmod": "2026-08-04", "contentHash": "c7436e35209defeb51f9d886c2bc117b" },
+    { "path": "consultation.html", "section": "company", "changefreq": "yearly", "priority": "0.5", "lastmod": "2026-12-21", "contentHash": "9119a510aace79afb254a71322f7ded0" },
+    { "path": "contact.html", "section": "company", "changefreq": "yearly", "priority": "0.7", "lastmod": "2026-12-21", "contentHash": "8afaa68809fea35cb0dfc42a93d200a9" },
     { "path": "remote-support.html", "section": "company", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-07-29", "contentHash": "b4f7c14e41ca165f24dbc175fd21c005" },
     { "path": "cookie-policy.html", "section": "legal", "changefreq": "yearly", "priority": "0.3", "lastmod": "2026-11-13", "contentHash": "6157269bce50c089b7f4e333e4995256" },
     { "path": "privacy-policy.html", "section": "legal", "changefreq": "yearly", "priority": "0.3", "lastmod": "2026-11-13", "contentHash": "0e644485352a8bcfd94720f29af70359" },

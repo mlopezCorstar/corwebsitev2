@@ -1,5 +1,5 @@
 {
-  "_about": "Service taxonomy. Each service has a stable id (used by ?service=<id> on contact links and in the lead's service_interest field), the page that describes it, and the group it belongs to in navigation. Do not rename ids: they are stored with leads.",
+  "_about": "Service taxonomy. Each service has a stable id (used by ?service=<id> on contact links and in the lead's service_interest field), the page that describes it, and the group it belongs to in navigation. Optional navLabel is a shorter label for menus and the footer. Do not rename ids: they are stored with leads.",
   "groups": [
     { "id": "managed-it", "label": "Managed IT & Help Desk", "page": "services/managed-it-services.html" },
     { "id": "ai", "label": "AI Deployment & Management", "page": "services/ai-security.html" },
@@ -118,6 +118,7 @@
       "id": "backup-management",
       "group": "backup",
       "name": "Backup & Storage Management",
+      "navLabel": "Backup & Storage",
       "page": "services/backup-data-recovery.html",
       "icon": "\ud83d\udcbe",
       "summary": "Reliable backups, managed storage, and tested recovery for your critical business data."
@@ -134,6 +135,7 @@
       "id": "network-assessment",
       "group": "infrastructure",
       "name": "Network Assessment and Optimization",
+      "navLabel": "Network Assessments",
       "page": "services/network-security.html",
       "icon": "\ud83c\udf10",
       "summary": "Identify bottlenecks, reliability gaps, and practical improvements across your network."
@@ -142,6 +144,7 @@
       "id": "it-project-management",
       "group": "projects",
       "name": "IT Project Management & Implementation",
+      "navLabel": "IT Project Management",
       "page": "services/it-support.html",
       "icon": "\ud83d\udd27",
       "summary": "Structured planning and hands-on implementation for technology changes from start to finish."

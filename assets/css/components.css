@@ -25,6 +25,7 @@
 .nav__inner > nav { min-width: 0; }
 .nav__logo {
   display: flex;
+  flex-shrink: 0;            /* never squash the logo when the header is tight */
   align-items: center;
   text-decoration: none;
   font-family: var(--font-head);
@@ -153,11 +154,13 @@
   padding-bottom: var(--sp-2);
 }
 
-.nav__cta { flex-shrink: 0; }
-.nav__cta .btn--sm {
-  min-width: 190px;
-  padding-inline: var(--sp-4);
+.nav__cta {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
+.nav__cta .btn--sm { padding-inline: var(--sp-4); }
 
 /* Mobile toggle */
 .nav__toggle {
@@ -184,8 +187,9 @@
 /* Keep the mobile CTA hidden until the compact menu is opened. */
 .nav__cta-mobile { display: none; }
 
-/* Switch to the compact navigation before the desktop CTA can overflow. */
-@media (max-width: 960px) {
+/* Switch to the compact navigation before the desktop links and the two
+   header buttons can collide. Measured: the full header needs about 1,145px. */
+@media (max-width: 1180px) {
   .nav__toggle { display: flex; }
 
   .nav__links {
@@ -250,10 +254,24 @@
   .nav__dropdown a { white-space: normal; }
 
   .nav__cta { display: none; }
-  .nav__cta-mobile { display: block; margin-top: var(--sp-5); }
-  /* `.nav__links a` outranks `.btn--primary`, so restore the button's own colour. */
-  .nav__cta-mobile .btn--primary,
-  .nav__cta-mobile .btn--primary:hover { color: var(--c-white); }
+  .nav__cta-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    margin-top: var(--sp-5);
+  }
+  /* `.nav__links a` (and its hover/current-page state) outranks the button
+     colours, so restore them with a more specific selector. */
+  .nav__links .nav__cta-mobile .btn--primary,
+  .nav__links .nav__cta-mobile .btn--primary:hover { color: var(--c-white); }
+  .nav__links .nav__cta-mobile .btn--secondary,
+  .nav__links .nav__cta-mobile .btn--secondary:hover { color: var(--c-royal); }
+  .nav__links .nav__cta-mobile .btn {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   .nav__cta-mobile .btn { width: 100%; justify-content: center; }
 }
 
@@ -1093,6 +1111,16 @@
   border-color: var(--c-danger-border);
   background: var(--c-danger-bg);
   color: var(--c-danger);
+}
+/* "Requesting a quote for …" — filled in by assets/js/leads.js from ?service=&intent= */
+.form__context {
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-3) var(--sp-4);
+  border-left: 3px solid var(--c-royal);
+  border-radius: var(--radius);
+  background: var(--c-royal-tint);
+  color: var(--c-gray-700);
+  font-size: var(--text-sm);
 }
 .contact-form button[disabled] {
   cursor: wait;

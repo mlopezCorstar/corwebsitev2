@@ -34,14 +34,23 @@
     });
   }
 
-  /* ── Contact form validation ── */
+  /* ── Contact form validation and submission ──
+     Success is shown only when Web3Forms acknowledges the submission
+     ({"success": true}). Two events let assets/js/leads.js finish the lead
+     context just before sending and record a consent-gated success event
+     afterwards; neither carries what the visitor typed. */
   function initFormValidation() {
-    const form = document.querySelector('.contact-form');
-    if (!form) return;
+    document.querySelectorAll('.contact-form').forEach(initForm);
+  }
+
+  function initForm(form) {
+    if (form.dataset.formReady) return;          // never bind twice
+    form.dataset.formReady = 'true';
 
     const fields = form.querySelectorAll('[required]');
     const submitButton = form.querySelector('button[type="submit"]');
     const status = form.querySelector('.form__status');
+    let sending = false;
 
     fields.forEach((field) => {
       field.addEventListener('blur', () => validateField(field));
@@ -54,17 +63,21 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sending) return;                       // ignore double clicks / repeat Enter
       let valid = true;
       fields.forEach((field) => {
         if (!validateField(field)) valid = false;
       });
       if (!valid) {
-        fields[0].focus();
+        const firstInvalid = Array.prototype.find.call(fields, (f) => f.getAttribute('aria-invalid') === 'true');
+        (firstInvalid || fields[0]).focus();
         return;
       }
 
+      sending = true;
       setFormStatus(status, 'Sending your message…');
       if (submitButton) submitButton.disabled = true;
+      form.dispatchEvent(new CustomEvent('corstar:lead-before-submit'));
 
       try {
         const response = await fetch(form.action, {
@@ -73,16 +86,18 @@
           headers: { Accept: 'application/json' }
         });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.success === false) {
+        if (!response.ok || result.success !== true) {
           throw new Error(result.message || 'The form could not be submitted.');
         }
 
+        form.dispatchEvent(new CustomEvent('corstar:lead-submitted'));
         form.reset();
         clearValidationState(fields);
         setFormStatus(status, 'Thanks — your message has been sent. We’ll follow up within one business day.', 'success');
       } catch (error) {
-        setFormStatus(status, 'We could not send your message. Please try again or call us at (914) 347-2700.', 'error');
+        setFormStatus(status, 'We could not send your message. Please try again, email info@corstar.com or call us at (914) 347-2700.', 'error');
       } finally {
+        sending = false;
         if (submitButton) submitButton.disabled = false;
       }
     });

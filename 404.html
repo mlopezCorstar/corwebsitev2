@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/assets/css/variables.css?v=9a2b167c31">
   <link rel="stylesheet" href="/assets/css/base.css?v=7637928ce0">
   <link rel="stylesheet" href="/assets/css/layout.css?v=d4cf4343ff">
-  <link rel="stylesheet" href="/assets/css/components.css?v=6854d38f61">
+  <link rel="stylesheet" href="/assets/css/components.css?v=0d2c289324">
   <style>
     .error-page { min-height: calc(100vh - 64px); display: flex; align-items: center; padding-top: 64px; background: var(--c-forest-dark); color: var(--c-white); }
     .error-code { font-family: var(--font-mono); font-size: clamp(6rem, 20vw, 14rem); font-weight: 700; color: var(--c-royal); line-height: 1; opacity: 0.3; margin-bottom: var(--sp-4); letter-spacing: -0.04em; }
@@ -55,24 +55,27 @@
             <ul class="nav__dropdown" id="nav-menu-industries">
               <li><a class="nav__dropdown-lead" href="/industries/index.html">All Industries</a></li>
               <li><a href="/industries/construction-firms.html">Architecture + Construction</a></li>
+              <li><a href="/industries/family-offices.html">Family Offices</a></li>
               <li><a href="/industries/financial-services.html">Financial Services</a></li>
               <li><a href="/industries/healthcare.html">Healthcare</a></li>
-              <li><a href="/industries/insurance.html">Insurance + Real Estate</a></li>
-              <li><a href="/industries/legal.html">Legal Services</a></li>
+              <li><a href="/industries/insurance.html">Insurance</a></li>
+              <li><a href="/industries/legal.html">Legal</a></li>
+              <li><a href="/industries/owner-operator-businesses.html">Owner Operator Businesses</a></li>
               <li><a href="/industries/professional-services.html">Professional Services</a></li>
+              <li><a href="/industries/real-estate.html">Real Estate</a></li>
             </ul>
           </li>
           <li class="nav__item nav__item--has-dropdown">
             <button class="nav__dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-menu-services">Services <span class="nav__caret" aria-hidden="true">&#9662;</span></button>
             <ul class="nav__dropdown" id="nav-menu-services">
               <li><a class="nav__dropdown-lead" href="/services/index.html">All Services</a></li>
+              <li><a href="/services/managed-it-services.html">Managed IT &amp; Help Desk</a></li>
               <li><a href="/services/ai-security.html">AI Deployment &amp; Management</a></li>
-              <li><a href="/services/cloud-solutions.html">Cloud &amp; Network Solutions</a></li>
-              <li><a href="/services/cybersecurity.html">Cybersecurity</a></li>
-              <li><a href="/services/it-support.html">IT Project Management &amp; Implementation</a></li>
-              <li><a href="/services/remote-office-support.html">Remote Office Support</a></li>
-              <li><a href="/services/it-solutions-small-business.html">Small Business</a></li>
-              <li><a href="/services/structured-cabling.html">Structured Cabling</a></li>
+              <li><a href="/services/cybersecurity.html">Cybersecurity &amp; Compliance</a></li>
+              <li><a href="/services/cloud-solutions.html">Cloud &amp; Microsoft 365</a></li>
+              <li><a href="/services/business-continuity.html">Backup &amp; Disaster Recovery</a></li>
+              <li><a href="/services/structured-cabling.html">Structured Cabling &amp; Infrastructure</a></li>
+              <li><a href="/services/it-support.html">IT Project Management</a></li>
             </ul>
           </li>
           <li class="nav__item nav__item--has-dropdown">
@@ -82,11 +85,13 @@
               <li><a href="/resources/what-is-it-msp.html">What is an IT MSP</a></li>
             </ul>
           </li>
-          <li class="nav__cta-mobile"><a href="/remote-support.html" class="btn btn--primary btn--sm">REMOTE SUPPORT</a></li>
+          <li class="nav__item"><a href="/contact.html" data-cta="header_contact">Contact</a></li>
+          <li class="nav__cta-mobile"><a href="/consultation.html" class="btn btn--primary btn--sm" data-cta="header_consultation">Schedule a Consultation</a><a href="/remote-support.html" class="btn btn--secondary btn--sm" data-cta="header_remote_support">Remote Support</a></li>
         </ul>
       </nav>
       <div class="nav__cta">
-        <a href="/remote-support.html" class="btn btn--primary btn--sm">REMOTE SUPPORT</a>
+        <a href="/consultation.html" class="btn btn--primary btn--sm" data-cta="header_consultation">Schedule a Consultation</a>
+        <a href="/remote-support.html" class="btn btn--secondary btn--sm" data-cta="header_remote_support">Remote Support</a>
       </div>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open menu" aria-controls="nav-menu">
         <span></span><span></span><span></span>
@@ -110,7 +115,8 @@
   </main>
 
   <script src="/assets/js/main.js?v=c9b093dbd3" defer></script>
-  <script src="/assets/js/consent.js?v=d1edd1aa91" defer></script>
+  <script src="/assets/js/consent.js?v=c61810ea17" defer></script>
+  <script src="/assets/js/leads.js?v=30eae2d382" defer></script>
 
 </body>
 </html>

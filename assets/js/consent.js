@@ -309,6 +309,18 @@
     host.classList.add('is-loaded');
     var placeholder = host.querySelector('.consent-embed__placeholder');
     if (placeholder) placeholder.hidden = true;
+
+    // Announce the load so assets/js/leads.js can record a scheduler-load
+    // event. leads.js sends it only when Analytics is allowed; a load is an
+    // intent signal, never a confirmed booking. It bubbles from the embed, so
+    // the listener can tell which embed (and iframe) it was.
+    host.dispatchEvent(new CustomEvent('corstar:embed-loaded', {
+      bubbles: true,
+      detail: {
+        category: host.getAttribute('data-consent-embed'),
+        oneTime: host.hasAttribute('data-one-time')
+      }
+    }));
   }
 
   function unloadEmbed(host) {

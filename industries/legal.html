@@ -224,7 +224,7 @@
   <link rel="stylesheet" href="../assets/css/variables.css?v=9a2b167c31">
   <link rel="stylesheet" href="../assets/css/base.css?v=7637928ce0">
   <link rel="stylesheet" href="../assets/css/layout.css?v=d4cf4343ff">
-  <link rel="stylesheet" href="../assets/css/components.css?v=6854d38f61">
+  <link rel="stylesheet" href="../assets/css/components.css?v=0d2c289324">
   <link rel="stylesheet" href="../assets/css/animations.css?v=54fa8799a0">
   <style>
     .includes-list { list-style: none; padding: 0; margin: 0; }
@@ -248,24 +248,27 @@
             <ul class="nav__dropdown" id="nav-menu-industries">
               <li><a class="nav__dropdown-lead" href="../industries/index.html">All Industries</a></li>
               <li><a href="../industries/construction-firms.html">Architecture + Construction</a></li>
+              <li><a href="../industries/family-offices.html">Family Offices</a></li>
               <li><a href="../industries/financial-services.html">Financial Services</a></li>
               <li><a href="../industries/healthcare.html">Healthcare</a></li>
-              <li><a href="../industries/insurance.html">Insurance + Real Estate</a></li>
-              <li><a href="../industries/legal.html" aria-current="page">Legal Services</a></li>
+              <li><a href="../industries/insurance.html">Insurance</a></li>
+              <li><a href="../industries/legal.html" aria-current="page">Legal</a></li>
+              <li><a href="../industries/owner-operator-businesses.html">Owner Operator Businesses</a></li>
               <li><a href="../industries/professional-services.html">Professional Services</a></li>
+              <li><a href="../industries/real-estate.html">Real Estate</a></li>
             </ul>
           </li>
           <li class="nav__item nav__item--has-dropdown">
             <button class="nav__dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-menu-services">Services <span class="nav__caret" aria-hidden="true">&#9662;</span></button>
             <ul class="nav__dropdown" id="nav-menu-services">
               <li><a class="nav__dropdown-lead" href="../services/index.html">All Services</a></li>
+              <li><a href="../services/managed-it-services.html">Managed IT &amp; Help Desk</a></li>
               <li><a href="../services/ai-security.html">AI Deployment &amp; Management</a></li>
-              <li><a href="../services/cloud-solutions.html">Cloud &amp; Network Solutions</a></li>
-              <li><a href="../services/cybersecurity.html">Cybersecurity</a></li>
-              <li><a href="../services/it-support.html">IT Project Management &amp; Implementation</a></li>
-              <li><a href="../services/remote-office-support.html">Remote Office Support</a></li>
-              <li><a href="../services/it-solutions-small-business.html">Small Business</a></li>
-              <li><a href="../services/structured-cabling.html">Structured Cabling</a></li>
+              <li><a href="../services/cybersecurity.html">Cybersecurity &amp; Compliance</a></li>
+              <li><a href="../services/cloud-solutions.html">Cloud &amp; Microsoft 365</a></li>
+              <li><a href="../services/business-continuity.html">Backup &amp; Disaster Recovery</a></li>
+              <li><a href="../services/structured-cabling.html">Structured Cabling &amp; Infrastructure</a></li>
+              <li><a href="../services/it-support.html">IT Project Management</a></li>
             </ul>
           </li>
           <li class="nav__item nav__item--has-dropdown">
@@ -275,11 +278,13 @@
               <li><a href="../resources/what-is-it-msp.html">What is an IT MSP</a></li>
             </ul>
           </li>
-          <li class="nav__cta-mobile"><a href="../remote-support.html" class="btn btn--primary btn--sm">REMOTE SUPPORT</a></li>
+          <li class="nav__item"><a href="../contact.html" data-cta="header_contact">Contact</a></li>
+          <li class="nav__cta-mobile"><a href="../consultation.html" class="btn btn--primary btn--sm" data-cta="header_consultation">Schedule a Consultation</a><a href="../remote-support.html" class="btn btn--secondary btn--sm" data-cta="header_remote_support">Remote Support</a></li>
         </ul>
       </nav>
       <div class="nav__cta">
-        <a href="../remote-support.html" class="btn btn--primary btn--sm">REMOTE SUPPORT</a>
+        <a href="../consultation.html" class="btn btn--primary btn--sm" data-cta="header_consultation">Schedule a Consultation</a>
+        <a href="../remote-support.html" class="btn btn--secondary btn--sm" data-cta="header_remote_support">Remote Support</a>
       </div>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open menu" aria-controls="nav-menu">
         <span></span><span></span><span></span>
@@ -296,7 +301,7 @@
         <h1>Legal IT Services — Data Protection <br>for Law Firms in Westchester</h1>
         <p>Privileged communications, confidential client files, and complex case management systems all demand IT that is secure, reliable, and audit-ready.</p>
         <div class="flex flex-wrap gap-4 mt-8">
-          <a href="../contact.html" class="btn btn--primary btn--lg">Schedule a Legal IT Review</a>
+          <a href="../contact.html?intent=assessment" class="btn btn--primary btn--lg" data-cta="industry_hero">Schedule a Legal IT Review</a>
         </div>
       </div>
     </section>
@@ -372,7 +377,7 @@
           </a>
         </div>
         <div class="flex gap-4 flex-wrap mt-8">
-          <a href="../contact.html" class="btn btn--primary btn--lg">Talk to a Legal IT Specialist</a>
+          <a href="../contact.html" class="btn btn--primary btn--lg" data-cta="industry_body">Talk to a Legal IT Specialist</a>
         </div>
       </div>
     </section>
@@ -382,7 +387,7 @@
         <h2>Secure Your Firm. Protect Your Clients.</h2>
         <p>Free legal IT security assessment for Westchester law firms. We'll identify your risks and show you how to close them.</p>
         <div class="cta-band__actions">
-          <a href="../contact.html" class="btn btn--ghost btn--lg">Schedule Your Assessment</a>
+          <a href="../contact.html?intent=assessment" class="btn btn--ghost btn--lg" data-cta="industry_body">Schedule Your Assessment</a>
           <a href="tel:+19143472700" class="btn btn--ghost btn--lg">Call (914) 347-2700</a>
         </div>
       </div>
@@ -397,25 +402,29 @@
         <div class="footer__brand">
           <a class="nav__logo" href="/"><img src="../assets/images/corstar%20logo%20transparent.png" alt="Corstar Communications" width="1377" height="387"></a>
           <p>Westchester County's trusted IT Consulting and IT Managed Service Provider. Delivering reliable and comprehensive support to New York, New Jersey, and Connecticut Businesses since 1970.</p>
-          <a class="btn btn--ghost btn--sm footer__remote-support-link" href="../remote-support.html">Remote Support</a>
+          <a class="btn btn--ghost btn--sm footer__remote-support-link" href="../remote-support.html" data-cta="footer_remote_support">Remote Support</a>
         </div>
         <div class="footer__col">
           <div class="footer__title"><a href="../services/index.html">Services</a></div>
           <ul>
           <li><a href="../services/index.html">All Services</a></li>
-          <li><a href="../services/ai-security.html">AI Deployment &amp; Management</a></li>
-          <li><a href="../services/backup-data-recovery.html">Backup Management</a></li>
-          <li><a href="../services/business-continuity.html">Disaster Recovery (BCDR)</a></li>
-          <li><a href="../services/cloud-migration.html">Cloud Migration</a></li>
-          <li><a href="../services/compliance.html">Compliance</a></li>
-          <li><a href="../services/cybersecurity.html">Cybersecurity</a></li>
-          <li><a href="../services/data-compliance.html">Data Compliance</a></li>
-          <li><a href="../services/it-support.html">IT Project Management</a></li>
           <li><a href="../services/managed-it-services.html">Managed IT Services</a></li>
-          <li><a href="../services/network-security.html">Network Assessments</a></li>
-          <li><a href="../services/remote-office-support.html">Remote Office Support</a></li>
           <li><a href="../services/it-solutions-small-business.html">Small Business IT</a></li>
+          <li><a href="../services/remote-office-support.html">Remote Office Support</a></li>
+          <li><a href="../services/ai-security.html">AI Deployment &amp; Management</a></li>
+          <li><a href="../services/cybersecurity.html">Cybersecurity</a></li>
+          <li><a href="../services/managed-security.html">Managed Security Services</a></li>
+          <li><a href="../services/penetration-vulnerability-testing.html">Penetration &amp; Vulnerability Testing</a></li>
+          <li><a href="../services/compliance.html">Compliance</a></li>
+          <li><a href="../services/data-compliance.html">Data Compliance</a></li>
+          <li><a href="../services/cloud-solutions.html">Cloud Solutions</a></li>
+          <li><a href="../services/cloud-migration.html">Cloud Migration</a></li>
+          <li><a href="../services/microsoft-365-support.html">Microsoft 365 Support</a></li>
+          <li><a href="../services/business-continuity.html">Disaster Recovery (BCDR)</a></li>
+          <li><a href="../services/backup-data-recovery.html">Backup &amp; Storage</a></li>
           <li><a href="../services/structured-cabling.html">Structured Cabling</a></li>
+          <li><a href="../services/network-security.html">Network Assessments</a></li>
+          <li><a href="../services/it-support.html">IT Project Management</a></li>
           </ul>
         </div>
         <div class="footer__col">
@@ -448,7 +457,8 @@
           <li><a href="../faq.html">IT Freq. Asked Questions</a></li>
           <li><a href="../resources/what-is-it-msp.html">What is an IT MSP</a></li>
           <li><a href="../about.html">About Us</a></li>
-          <li><a href="../contact.html">Contact</a></li>
+          <li><a href="../contact.html" data-cta="footer_contact">Contact</a></li>
+          <li><a href="../consultation.html" data-cta="footer_consultation">Schedule a Consultation</a></li>
           </ul>
         </div>
       </div>
@@ -469,8 +479,9 @@
   <script src="../assets/js/schema.js?v=a9fb61c94f" defer></script>
   <script src="../assets/js/main.js?v=c9b093dbd3" defer></script>
   <script src="../assets/js/animations.js?v=b01c599fee" defer></script>
-  <script src="../assets/js/microinteractions.js?v=6093188308" defer></script>
-  <script src="../assets/js/consent.js?v=d1edd1aa91" defer></script>
+  <script src="../assets/js/microinteractions.js?v=0ab3619117" defer></script>
+  <script src="../assets/js/consent.js?v=c61810ea17" defer></script>
+  <script src="../assets/js/leads.js?v=30eae2d382" defer></script>
 
 </body>
 </html>

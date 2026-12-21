@@ -50,18 +50,24 @@ sub read_text {
   return $text;
 }
 
-my (@changed, @errors);
+my (@changed, @errors, %pending);
+# Writes are staged and only flushed when the whole build succeeds, so a data
+# error never leaves the site half-regenerated.
 sub put_text {
   my ($path, $text) = @_;
   my $old = -e $path ? read_text($path) : undef;
   return if defined $old && $old eq $text;
   push @changed, $path;
-  return if $check;
-  my $dir = dirname($path);
-  make_path($dir) unless -d $dir;
-  open my $fh, '>:raw', $path or die "write $path: $!\n";
-  print $fh Encode::encode('UTF-8', $text);
-  close $fh;
+  $pending{$path} = $text;
+}
+sub flush_writes {
+  for my $path (@changed) {
+    my $dir = dirname($path);
+    make_path($dir) unless -d $dir;
+    open my $fh, '>:raw', $path or die "write $path: $!\n";
+    print $fh Encode::encode('UTF-8', $pending{$path});
+    close $fh;
+  }
 }
 
 my $json_in = JSON::PP->new->relaxed;
@@ -117,12 +123,28 @@ for my $g (values %group) {
   push @errors, "group $g->{id}: page $g->{page} does not exist" unless -f $g->{page};
 }
 
+# Expand {"expand": "services"|"industries"|"groups"} into one entry per record,
+# in data order, so new records appear in menus without editing navigation.json.
+sub expand_items {
+  my ($list) = @_;
+  my @out;
+  for my $it (@$list) {
+    my $what = $it->{expand};
+    if (!defined $what)           { push @out, $it; }
+    elsif ($what eq 'services')   { push @out, map { +{ service  => $_->{id} } } @{ $svcdata->{services} }; }
+    elsif ($what eq 'industries') { push @out, map { +{ industry => $_->{id} } } @{ $inddata->{industries} }; }
+    elsif ($what eq 'groups')     { push @out, map { +{ group    => $_->{id} } } @{ $svcdata->{groups} }; }
+    else { push @errors, "navigation: unknown expand '$what'"; }
+  }
+  return \@out;
+}
+
 # Resolve a navigation entry to [label, site-root path].
 sub resolve {
   my ($it) = @_;
   if (defined $it->{service}) {
     my $s = $service{ $it->{service} } or do { push @errors, "navigation: unknown service $it->{service}"; return ['?', '']; };
-    return [ $it->{label} // $s->{name}, $s->{page} ];
+    return [ $it->{label} // $s->{navLabel} // $s->{name}, $s->{page} ];
   }
   if (defined $it->{group}) {
     my $g = $group{ $it->{group} } or do { push @errors, "navigation: unknown group $it->{group}"; return ['?', '']; };
@@ -130,7 +152,7 @@ sub resolve {
   }
   if (defined $it->{industry}) {
     my $i = $industry{ $it->{industry} } or do { push @errors, "navigation: unknown industry $it->{industry}"; return ['?', '']; };
-    return [ $it->{label} // $i->{name}, $i->{page} ];
+    return [ $it->{label} // $i->{navLabel} // $i->{name}, $i->{page} ];
   }
   my $path = $it->{href} // '';
   (my $file = $path) =~ s/[?#].*//;
@@ -180,7 +202,7 @@ sub render_header {
       my $menu_id = "nav-menu-$item->{id}";
       my (@links, $active);
       my @entries = ($item->{lead} ? ([ $item->{lead}, 1 ]) : ());
-      push @entries, map { [ $_, 0 ] } @{ $item->{items} };
+      push @entries, map { [ $_, 0 ] } @{ expand_items($item->{items}) };
       for my $e (@entries) {
         my ($it, $lead) = @$e;
         my ($label, $path) = @{ resolve($it) };
@@ -221,7 +243,7 @@ sub render_header {
 sub footer_list {
   my ($prefix, $list) = @_;
   my @o = ('          <ul>');
-  for my $it (@$list) {
+  for my $it (@{ expand_items($list) }) {
     my ($label, $path) = @{ resolve($it) };
     push @o, sprintf('          <li><a href="%s"%s>%s</a></li>', esc(link_href($prefix, $path)), attrs_for($it), esc($label));
   }
@@ -315,7 +337,7 @@ sub replace_region {
   my $begin = "<!-- BEGIN:$name";
   my $end   = "<!-- END:$name -->";
   if (index($$html, $begin) >= 0) {
-    return 1 if $$html =~ s{(\Q$begin\E[^\n]*-->\n[ \t]*).*?(\n[ \t]*\Q$end\E)}{$1$content$2}s;
+    return 1 if $$html =~ s{(\Q$begin\E[^\n]*-->)(?:\n(?:(?!\Q$end\E).)*?)?\n([ \t]*)\Q$end\E}{$1\n$2$content\n$2$end}s;
     push @errors, "$page: $name markers are malformed";
     return 0;
   }
@@ -480,6 +502,25 @@ sub render_service_options {
   return join("\n                ", @o);
 }
 
+# ---------------------------------------------------------------- lead links
+# Links into the lead pages may only carry parameters that assets/js/leads.js
+# understands, with values it will accept. A typo here would silently drop the
+# service context, so it fails the build instead.
+my %lead_intents = map { $_ => 1 } qw(inquiry quote assessment callback);
+my %lead_params  = (service => sub { $service{ $_[0] } || $_[0] eq 'not-sure' }, intent => sub { $lead_intents{ $_[0] } });
+sub check_lead_links {
+  my ($html, $page) = @_;
+  while ($html =~ m{href="((?:\.\./)*(?:contact|consultation)\.html)\?([^"#]*)}g) {
+    my ($target, $query) = ($1, $2);
+    for my $pair (split /&amp;|&/, $query) {
+      my ($k, $v) = split /=/, $pair, 2;
+      $v //= '';
+      if    (!$lead_params{$k})          { push @errors, "$page: link to $target has unsupported parameter '$k'" }
+      elsif (!$lead_params{$k}->($v))    { push @errors, "$page: link to $target has unknown $k '$v'" }
+    }
+  }
+}
+
 # ---------------------------------------------------------------- pages
 sub main_text_hash {
   my ($html) = @_;
@@ -520,6 +561,7 @@ for my $p (@{ $pagedata->{pages} }) {
   replace_region(\$html, 'industry-directory', render_industry_directory($page, $prefix), undef, $page) if $html =~ /BEGIN:industry-directory/;
   replace_region(\$html, 'service-options', render_service_options(), undef, $page) if $html =~ /BEGIN:service-options/;
   $html =~ s{(assets/(?:css|js)/[\w.-]+\.(?:css|js))\?v=[\w.-]+}{"$1?v=" . asset_version($1)}ge;
+  check_lead_links($html, $page);
 
   # lastmod follows the visible main text, not the shared chrome.
   if (($p->{sitemap} // 1)) {
@@ -610,4 +652,5 @@ if ($check) {
   print "Build check passed: every generated region matches data/*.json.\n" unless $quiet;
   exit 0;
 }
+flush_writes();
 print @changed ? ("Updated " . scalar(@changed) . " file(s):\n", map { "  $_\n" } @changed) : "Nothing to update.\n" unless $quiet;

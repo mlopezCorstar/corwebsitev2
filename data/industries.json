@@ -1,5 +1,5 @@
 {
-  "_about": "Industries served. Order is the display order in navigation, the footer and the Industries hub.",
+  "_about": "Industries served. Order is the display order in navigation, the footer and the Industries hub. Optional navLabel is a shorter label for menus and the footer.",
   "industries": [
     {
       "id": "construction",
@@ -39,6 +39,7 @@
     {
       "id": "legal",
       "name": "Legal Services",
+      "navLabel": "Legal",
       "page": "industries/legal.html",
       "icon": "\u2696\ufe0f",
       "summary": "Data protection, privilege-safe backups, and secure document management."

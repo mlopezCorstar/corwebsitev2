@@ -203,7 +203,7 @@
   <link rel="stylesheet" href="assets/css/variables.css?v=9a2b167c31">
   <link rel="stylesheet" href="assets/css/base.css?v=7637928ce0">
   <link rel="stylesheet" href="assets/css/layout.css?v=d4cf4343ff">
-  <link rel="stylesheet" href="assets/css/components.css?v=6854d38f61">
+  <link rel="stylesheet" href="assets/css/components.css?v=0d2c289324">
   <link rel="stylesheet" href="assets/css/animations.css?v=54fa8799a0">
 </head>
 <body data-page="home">
@@ -223,24 +223,27 @@
             <ul class="nav__dropdown" id="nav-menu-industries">
               <li><a class="nav__dropdown-lead" href="industries/index.html">All Industries</a></li>
               <li><a href="industries/construction-firms.html">Architecture + Construction</a></li>
+              <li><a href="industries/family-offices.html">Family Offices</a></li>
               <li><a href="industries/financial-services.html">Financial Services</a></li>
               <li><a href="industries/healthcare.html">Healthcare</a></li>
-              <li><a href="industries/insurance.html">Insurance + Real Estate</a></li>
-              <li><a href="industries/legal.html">Legal Services</a></li>
+              <li><a href="industries/insurance.html">Insurance</a></li>
+              <li><a href="industries/legal.html">Legal</a></li>
+              <li><a href="industries/owner-operator-businesses.html">Owner Operator Businesses</a></li>
               <li><a href="industries/professional-services.html">Professional Services</a></li>
+              <li><a href="industries/real-estate.html">Real Estate</a></li>
             </ul>
           </li>
           <li class="nav__item nav__item--has-dropdown">
             <button class="nav__dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-menu-services">Services <span class="nav__caret" aria-hidden="true">&#9662;</span></button>
             <ul class="nav__dropdown" id="nav-menu-services">
               <li><a class="nav__dropdown-lead" href="services/index.html">All Services</a></li>
+              <li><a href="services/managed-it-services.html">Managed IT &amp; Help Desk</a></li>
               <li><a href="services/ai-security.html">AI Deployment &amp; Management</a></li>
-              <li><a href="services/cloud-solutions.html">Cloud &amp; Network Solutions</a></li>
-              <li><a href="services/cybersecurity.html">Cybersecurity</a></li>
-              <li><a href="services/it-support.html">IT Project Management &amp; Implementation</a></li>
-              <li><a href="services/remote-office-support.html">Remote Office Support</a></li>
-              <li><a href="services/it-solutions-small-business.html">Small Business</a></li>
-              <li><a href="services/structured-cabling.html">Structured Cabling</a></li>
+              <li><a href="services/cybersecurity.html">Cybersecurity &amp; Compliance</a></li>
+              <li><a href="services/cloud-solutions.html">Cloud &amp; Microsoft 365</a></li>
+              <li><a href="services/business-continuity.html">Backup &amp; Disaster Recovery</a></li>
+              <li><a href="services/structured-cabling.html">Structured Cabling &amp; Infrastructure</a></li>
+              <li><a href="services/it-support.html">IT Project Management</a></li>
             </ul>
           </li>
           <li class="nav__item nav__item--has-dropdown">
@@ -250,11 +253,13 @@
               <li><a href="resources/what-is-it-msp.html">What is an IT MSP</a></li>
             </ul>
           </li>
-          <li class="nav__cta-mobile"><a href="remote-support.html" class="btn btn--primary btn--sm">REMOTE SUPPORT</a></li>
+          <li class="nav__item"><a href="contact.html" data-cta="header_contact">Contact</a></li>
+          <li class="nav__cta-mobile"><a href="consultation.html" class="btn btn--primary btn--sm" data-cta="header_consultation">Schedule a Consultation</a><a href="remote-support.html" class="btn btn--secondary btn--sm" data-cta="header_remote_support">Remote Support</a></li>
         </ul>
       </nav>
       <div class="nav__cta">
-        <a href="remote-support.html" class="btn btn--primary btn--sm">REMOTE SUPPORT</a>
+        <a href="consultation.html" class="btn btn--primary btn--sm" data-cta="header_consultation">Schedule a Consultation</a>
+        <a href="remote-support.html" class="btn btn--secondary btn--sm" data-cta="header_remote_support">Remote Support</a>
       </div>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open menu" aria-controls="nav-menu">
         <span></span><span></span><span></span>
@@ -279,7 +284,7 @@
           Corstar Communications is a Managed IT Solutions Provider for small &amp; medium sized businesses. Located in the heart of Westchester County, NY, we provide fast and comprehensive IT support, consulting, and leadership for any technology project.
         </p>
         <div class="hero__actions">
-          <a href="contact.html" class="btn btn--primary btn--lg">Talk To Our Experts</a>
+          <a href="contact.html" class="btn btn--primary btn--lg" data-cta="home_hero">Talk To Our Experts</a>
           <a href="tel:+19143472700" class="btn btn--secondary btn--lg">(914) 347-2700</a>
           <a href="mailto:info@corstar.com?subject=website%20inquiry" class="btn btn--secondary btn--lg">info@corstar.com</a>
         </div>
@@ -420,7 +425,7 @@
           </div>
         </div>
         <div class="text-center mt-8">
-          <a href="contact.html" class="btn btn--ghost btn--lg">Request a Cabling Quote</a>
+          <a href="contact.html?service=structured-cabling&amp;intent=quote" class="btn btn--ghost btn--lg" data-cta="home_body">Request a Cabling Quote</a>
         </div>
       </div>
     </section>
@@ -513,12 +518,20 @@
           <div class="connect-card__form">
             <h3>Send Us a Message</h3>
             <p>Ready to transform your IT infrastructure? Contact us today for a <a href="consultation.html">free consultation</a>.</p>
-            <form class="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+            <form class="contact-form" id="connect-form" action="https://api.web3forms.com/submit" method="POST" novalidate data-lead-form>
               <input type="hidden" name="access_key" value="e22cca9f-3a78-485e-bae7-54c13d8b4e90">
               <input type="hidden" name="subject" value="New Let's Connect submission from Corstar website">
               <input type="hidden" name="from_name" value="Corstar website">
               <input type="hidden" name="page" value="Home">
               <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="display:none;">
+              <!-- Lead context: see docs/lead-flow.md. Defaults are what a no-JS submission
+                   sends; assets/js/leads.js fills in the rest from allowlisted values only. -->
+              <input type="hidden" name="form_id" value="home-connect">
+              <input type="hidden" name="conversion_type" value="inquiry">
+              <input type="hidden" name="source_page" value="unknown">
+              <input type="hidden" name="landing_page" value="unknown">
+              <input type="hidden" name="referrer" value="unknown">
+              <input type="hidden" name="submission_id" value="">
               <div class="grid grid--2" style="gap: var(--sp-4);">
                 <div class="form__group">
                   <label class="form__label" for="connect-name">Name *</label>
@@ -540,6 +553,46 @@
                   <label class="form__label" for="connect-company">Company</label>
                   <input class="form__input" type="text" id="connect-company" name="company" placeholder="Your business" autocomplete="organization">
                 </div>
+              </div>
+              <div class="form__group">
+                <label class="form__label" for="connect-service">Service you are interested in</label>
+                <select class="form__input" id="connect-service" name="service_interest">
+                <!-- BEGIN:service-options (generated by scripts/build.pl; edit data/*.json instead) -->
+                <option value="">Choose the closest match (optional)</option>
+                <optgroup label="Managed IT &amp; Help Desk">
+                  <option value="managed-it">Managed IT Services</option>
+                  <option value="small-business-it">Small Business IT</option>
+                  <option value="remote-office-support">Remote Office Support</option>
+                </optgroup>
+                <optgroup label="AI Deployment &amp; Management">
+                  <option value="ai-deployment">AI Deployment &amp; Management</option>
+                </optgroup>
+                <optgroup label="Cybersecurity &amp; Compliance">
+                  <option value="cybersecurity">Cybersecurity</option>
+                  <option value="managed-security">Managed Security Services</option>
+                  <option value="penetration-testing">Penetration &amp; Vulnerability Testing</option>
+                  <option value="compliance">Compliance</option>
+                  <option value="data-compliance">Data Compliance</option>
+                </optgroup>
+                <optgroup label="Cloud &amp; Microsoft 365">
+                  <option value="cloud-solutions">Cloud Solutions</option>
+                  <option value="cloud-migration">Cloud Migration</option>
+                  <option value="microsoft-365">Microsoft 365 Support</option>
+                </optgroup>
+                <optgroup label="Backup &amp; Disaster Recovery">
+                  <option value="disaster-recovery">Disaster Recovery (BCDR)</option>
+                  <option value="backup-management">Backup &amp; Storage Management</option>
+                </optgroup>
+                <optgroup label="Structured Cabling &amp; Infrastructure">
+                  <option value="structured-cabling">Structured Cabling</option>
+                  <option value="network-assessment">Network Assessment and Optimization</option>
+                </optgroup>
+                <optgroup label="IT Project Management">
+                  <option value="it-project-management">IT Project Management &amp; Implementation</option>
+                </optgroup>
+                <option value="not-sure">Not sure yet</option>
+                <!-- END:service-options -->
+                </select>
               </div>
               <div class="form__group">
                 <label class="form__label" for="connect-message">How can we help? *</label>
@@ -566,25 +619,29 @@
         <div class="footer__brand">
           <a class="nav__logo" href="/"><img src="assets/images/corstar%20logo%20transparent.png" alt="Corstar Communications" width="1377" height="387"></a>
           <p>Westchester County's trusted IT Consulting and IT Managed Service Provider. Delivering reliable and comprehensive support to New York, New Jersey, and Connecticut Businesses since 1970.</p>
-          <a class="btn btn--ghost btn--sm footer__remote-support-link" href="remote-support.html">Remote Support</a>
+          <a class="btn btn--ghost btn--sm footer__remote-support-link" href="remote-support.html" data-cta="footer_remote_support">Remote Support</a>
         </div>
         <div class="footer__col">
           <div class="footer__title"><a href="services/index.html">Services</a></div>
           <ul>
           <li><a href="services/index.html">All Services</a></li>
-          <li><a href="services/ai-security.html">AI Deployment &amp; Management</a></li>
-          <li><a href="services/backup-data-recovery.html">Backup Management</a></li>
-          <li><a href="services/business-continuity.html">Disaster Recovery (BCDR)</a></li>
-          <li><a href="services/cloud-migration.html">Cloud Migration</a></li>
-          <li><a href="services/compliance.html">Compliance</a></li>
-          <li><a href="services/cybersecurity.html">Cybersecurity</a></li>
-          <li><a href="services/data-compliance.html">Data Compliance</a></li>
-          <li><a href="services/it-support.html">IT Project Management</a></li>
           <li><a href="services/managed-it-services.html">Managed IT Services</a></li>
-          <li><a href="services/network-security.html">Network Assessments</a></li>
-          <li><a href="services/remote-office-support.html">Remote Office Support</a></li>
           <li><a href="services/it-solutions-small-business.html">Small Business IT</a></li>
+          <li><a href="services/remote-office-support.html">Remote Office Support</a></li>
+          <li><a href="services/ai-security.html">AI Deployment &amp; Management</a></li>
+          <li><a href="services/cybersecurity.html">Cybersecurity</a></li>
+          <li><a href="services/managed-security.html">Managed Security Services</a></li>
+          <li><a href="services/penetration-vulnerability-testing.html">Penetration &amp; Vulnerability Testing</a></li>
+          <li><a href="services/compliance.html">Compliance</a></li>
+          <li><a href="services/data-compliance.html">Data Compliance</a></li>
+          <li><a href="services/cloud-solutions.html">Cloud Solutions</a></li>
+          <li><a href="services/cloud-migration.html">Cloud Migration</a></li>
+          <li><a href="services/microsoft-365-support.html">Microsoft 365 Support</a></li>
+          <li><a href="services/business-continuity.html">Disaster Recovery (BCDR)</a></li>
+          <li><a href="services/backup-data-recovery.html">Backup &amp; Storage</a></li>
           <li><a href="services/structured-cabling.html">Structured Cabling</a></li>
+          <li><a href="services/network-security.html">Network Assessments</a></li>
+          <li><a href="services/it-support.html">IT Project Management</a></li>
           </ul>
         </div>
         <div class="footer__col">
@@ -617,7 +674,8 @@
           <li><a href="faq.html">IT Freq. Asked Questions</a></li>
           <li><a href="resources/what-is-it-msp.html">What is an IT MSP</a></li>
           <li><a href="about.html">About Us</a></li>
-          <li><a href="contact.html">Contact</a></li>
+          <li><a href="contact.html" data-cta="footer_contact">Contact</a></li>
+          <li><a href="consultation.html" data-cta="footer_consultation">Schedule a Consultation</a></li>
           </ul>
         </div>
       </div>
@@ -639,9 +697,10 @@
   <script src="assets/js/schema.js?v=a9fb61c94f" defer></script>
   <script src="assets/js/main.js?v=c9b093dbd3" defer></script>
   <script src="assets/js/animations.js?v=b01c599fee" defer></script>
-  <script src="assets/js/microinteractions.js?v=6093188308" defer></script>
+  <script src="assets/js/microinteractions.js?v=0ab3619117" defer></script>
 
-  <script src="assets/js/consent.js?v=d1edd1aa91" defer></script>
+  <script src="assets/js/consent.js?v=c61810ea17" defer></script>
+  <script src="assets/js/leads.js?v=30eae2d382" defer></script>
 
 </body>
 </html>
