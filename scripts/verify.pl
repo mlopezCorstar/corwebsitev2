@@ -7,6 +7,8 @@
 #                                             and run every scripts/qa/scenarios-*.json suite in
 #                                             headless Chrome against it; start it first with
 #                                             perl scripts/serve.pl --port 8080
+#                                             add --out DIR to keep each suite's JSON results
+#                                             (browser-<suite>.json) instead of a temp folder
 #   perl scripts/verify.pl --list-claims      print the response-time claims found on the pages
 #                                             (to review them before updating known-claims.json)
 #
@@ -42,9 +44,13 @@ use File::Temp qw(tempdir);
 use Getopt::Long qw(GetOptions);
 
 binmode STDOUT, ':utf8';
-my ($browser, $list_claims) = ('', 0);
-GetOptions('browser=s' => \$browser, 'list-claims' => \$list_claims)
-  or die "usage: perl scripts/verify.pl [--browser URL] [--list-claims]\n";
+my ($browser, $list_claims, $keep) = ('', 0, '');
+GetOptions('browser=s' => \$browser, 'list-claims' => \$list_claims, 'out=s' => \$keep)
+  or die "usage: perl scripts/verify.pl [--browser URL [--out DIR]] [--list-claims]\n";
+if ($keep) {    # keep the browser suite results (JSON) in DIR instead of a deleted temp folder
+  $keep = File::Spec->rel2abs($keep);
+  -d $keep or mkdir $keep or die "cannot create $keep: $!\n";
+}
 chdir "$FindBin::Bin/.." or die "cannot cd to repo root: $!\n";
 
 my (@fail, @warn);
@@ -299,7 +305,7 @@ if ($browser) {
   my @suites = sort glob('scripts/qa/scenarios-*.json');
   for my $s (@suites) {
     (my $name = $s) =~ s{.*/scenarios-|\.json$}{}g;
-    my $out = File::Spec->catfile($tmp, "browser-$name.json");
+    my $out = File::Spec->catfile($keep || $tmp, "browser-$name.json");
     print "browser suite $name ...\n";
     my $r = system('powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/qa/browser-check.ps1',
                    '-Scenarios', $s, '-Out', $out, '-BaseUrl', $browser);

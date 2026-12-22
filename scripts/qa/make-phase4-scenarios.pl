@@ -14,7 +14,8 @@ use JSON::PP;
 chdir "$FindBin::Bin/../.." or die "chdir: $!";
 
 my $pages = do { local $/; open my $f, '<:raw', 'data/pages.json' or die $!; decode_json(<$f>) };
-my @paths = ((map { $_->{path} } @{ $pages->{pages} }), '404.html');
+my %seen;    # 404.html is usually listed in data/pages.json already; sweep each page once
+my @paths = grep { !$seen{$_}++ } ((map { $_->{path} } @{ $pages->{pages} }), '404.html');
 
 # Shared in-page helpers (run after each load when JavaScript is on).
 my $helpers = <<'JS';
@@ -63,6 +64,31 @@ window.__a11y = window.__a11y || (function () {
   }
   return {
     overflow: function () { return document.documentElement.scrollWidth - innerWidth; },
+    // Text drawn past the left or right edge of the screen. The page can still report no sideways
+    // scrolling when a parent has overflow: hidden, so measure the text itself. Text inside a
+    // container that scrolls sideways on purpose, and visually hidden text, is ignored.
+    textOffscreen: function () {
+      var out = [], seen = new Set(), n, vw = document.documentElement.clientWidth;
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while ((n = w.nextNode())) {
+        if (!n.nodeValue.trim()) continue;
+        var el = n.parentElement;
+        if (seen.has(el) || !vis(el) || el.closest('.sr-only,.skip-link,[aria-hidden="true"]')) continue;
+        var scroller = false;
+        for (var p = el; p && p !== document.body; p = p.parentElement) {
+          var ox = getComputedStyle(p).overflowX;
+          if (ox === 'auto' || ox === 'scroll') { scroller = true; break; }
+        }
+        if (scroller) continue;
+        var rg = document.createRange(); rg.selectNodeContents(n);
+        var r = rg.getBoundingClientRect();
+        if (r.width > 0 && (r.right > vw + 1 || r.left < -1)) {
+          seen.add(el);
+          out.push(el.tagName + '.' + String(el.className).split(' ')[0] + ' "' + n.nodeValue.trim().slice(0, 30) + '" ' + Math.round(r.left) + '..' + Math.round(r.right));
+        }
+      }
+      return out;
+    },
     lazyAboveFold: function () {
       return Array.prototype.filter.call(document.querySelectorAll('img[loading=lazy]'), function (i) {
         var r = i.getBoundingClientRect();
@@ -193,15 +219,20 @@ $helpers =~ s/\n\s+/\n/g;   # keep line breaks: the helpers contain // comments
 
 my $SWEEP_CHECKS = {
   overflowX     => '__a11y.overflow()',
-  lazyAboveFold => '__a11y.lazyAboveFold()',
+  textOffscreen => '__a11y.textOffscreen()',
+  # Recorded by the step before eagerAll() turns every lazy image eager (after that no image matches
+  # img[loading=lazy], so checking here would always pass).
+  lazyAboveFold => 'window.__lazyAbove',
   brokenImages  => '__a11y.broken()',
   unnamed       => '__a11y.unnamed()',
   duplicateIds  => '__a11y.dupIds()',
   smallTargets  => '__a11y.smallTargets()',
   contrastFails => '__a11y.contrast().fails',
+  # Not compared: how many text blocks sit on a photo or gradient (contrast needs a person there).
+  contrastManual => '__a11y.contrast().overImageOrGradient',
   skipLink      => '__a11y.skipLink()',
 };
-my $SWEEP_EXPECT = { overflowX => 0, lazyAboveFold => [], brokenImages => [], unnamed => [], duplicateIds => [],
+my $SWEEP_EXPECT = { overflowX => 0, textOffscreen => [], lazyAboveFold => [], brokenImages => [], unnamed => [], duplicateIds => [],
                      smallTargets => [], contrastFails => [], skipLink => 'ok' };
 
 my @sc;
@@ -210,7 +241,7 @@ for my $p (@paths) {
   for my $v ([375, 812, JSON::PP::true, 2], [1440, 900, JSON::PP::false, 1]) {
     push @sc, { name => "p4-sweep-$n-$v->[0]", url => $p, width => $v->[0], height => $v->[1], mobile => $v->[2], dpr => $v->[3],
                 reducedMotion => JSON::PP::true, waitMs => 1200,
-                steps => ['__a11y.eagerAll()'], checks => $SWEEP_CHECKS, expect => $SWEEP_EXPECT,
+                steps => ['(function(){window.__lazyAbove = __a11y.lazyAboveFold(); return __a11y.eagerAll()})()'], checks => $SWEEP_CHECKS, expect => $SWEEP_EXPECT,
                 ($p eq '404.html' ? (allowConsoleErrors => JSON::PP::false) : ()) };
   }
 }
@@ -305,6 +336,23 @@ push @sc,
                 focusReturned => "!!document.activeElement && document.activeElement.matches('[data-consent=settings]')",
                 noOptionalScripts => "!document.querySelector('script[src*=\"googletagmanager\"], script[src*=\"hs-scripts\"]')" },
     expect => { modal => $T, focusOnTitle => $T, tabWrapsForward => $T, tabWrapsBack => $T, closedOnEscape => $T, focusReturned => $T, noOptionalScripts => $T } },
+  # Accept, then withdraw in Cookie Settings. Fake _ga / __hstc / hubspotutk cookies stand in for the ones
+  # GA and HubSpot would set (their hosts are blocked). Results are carried across a reload in window.name.
+  { name => 'p4-consent-accept-then-withdraw', url => 'index.html', width => 1440, height => 900, dpr => 1, reducedMotion => $T, waitMs => 1500, allowConsoleErrors => $T,
+    steps => ["document.querySelector('[data-consent=accept]').click(); true",
+              "window.__r = { gaScript: !!document.querySelector('script[src*=\"googletagmanager.com/gtag/js\"]'), storedAccept: JSON.parse(localStorage.getItem('corstar_consent_v1')).analytics }; document.cookie = '_ga=GA1.1.qa-fake; path=/'; document.cookie = '__hstc=qa-fake; path=/'; document.cookie = 'hubspotutk=qa-fake; path=/'; window.__r.fakeCookiesSet = /_ga=/.test(document.cookie); true",
+              "var b = document.querySelector('[data-consent-settings]'); window.__r.settingsVisible = !b.hidden; b.click(); true",
+              "document.getElementById('consent-analytics').checked = false; document.getElementById('consent-liveChat').checked = false; document.querySelector('[data-consent=save]').click(); true",
+              "var dl = (window.dataLayer || []).filter(function (e) { return e && e[0] === 'consent'; }); window.__r.lastConsent = dl.length ? dl[dl.length - 1][2].analytics_storage : null; window.__r.cookiesAfter = document.cookie.split(';').map(function (c) { return c.trim().split('=')[0]; }).filter(function (n) { return /^(_ga|__hs|hubspotutk)/.test(n); }).length; window.__r.stored = JSON.parse(localStorage.getItem('corstar_consent_v1')); window.__r.storageKeys = Object.keys(localStorage).join(',') + '|' + sessionStorage.length; window.name = JSON.stringify(window.__r); setTimeout(function () { location.reload(); }, 0); true"],
+    checks => { acceptLoadsGA => 'JSON.parse(window.name).gaScript', acceptStored => 'JSON.parse(window.name).storedAccept',
+                fakeCookiesSet => 'JSON.parse(window.name).fakeCookiesSet', settingsLinkVisible => 'JSON.parse(window.name).settingsVisible',
+                consentModeDenied => 'JSON.parse(window.name).lastConsent', analyticsCookiesCleared => 'JSON.parse(window.name).cookiesAfter',
+                withdrawStored => 'JSON.parse(window.name).stored.analytics === false && JSON.parse(window.name).stored.liveChat === false',
+                onlyConsentRecordStored => 'JSON.parse(window.name).storageKeys',
+                reloadedNoGA => "!document.querySelector('script[src*=\"googletagmanager.com\"]') && !document.querySelector('script[src*=\"hs-scripts.com\"]')",
+                reloadedNoBanner => "!document.querySelector('.consent-banner')" },
+    expect => { acceptLoadsGA => $T, acceptStored => $T, fakeCookiesSet => $T, settingsLinkVisible => $T, consentModeDenied => 'denied',
+                analyticsCookiesCleared => 0, withdrawStored => $T, onlyConsentRecordStored => 'corstar_consent_v1|0', reloadedNoGA => $T, reloadedNoBanner => $T } },
 
   # ---- no JavaScript --------------------------------------------------------------------
   { name => 'p4-nojs-home-375', url => 'index.html', width => 375, height => 812, mobile => $T, dpr => 2, javascript => $F,
@@ -393,7 +441,7 @@ printf "wrote scripts/qa/scenarios-phase4.json (%d scenarios)\n", scalar @sc;
 # the scheduler is clicked, so no booking can be made. Run it only when a real
 # request to Microsoft is acceptable.
 my $live = {
-  _about => 'Opt-in live check: rejects optional cookies, then presses "Load the scheduler" and lets Microsoft Bookings load for real. Nothing inside the scheduler is touched, so no appointment is created. Analytics, HubSpot, Web3Forms and BeyondTrust stay blocked. Review requestHosts / thirdPartyResponses in the output and the screenshot.',
+  _about => 'Opt-in live check: rejects optional cookies, then presses "Load the scheduler" and lets Microsoft Bookings load for real. Nothing inside the scheduler is touched, so no appointment is created. Analytics, HubSpot, Web3Forms and BeyondTrust stay blocked. Review requestHosts / thirdPartyResponses in the output and the screenshot. Microsoft refuses to show the scheduler inside a page served from 127.0.0.1 (grey frame, and a csp.microsoft.com report in requestHosts) for main and the branch alike; the service list only renders on the corstar.com origin, so the visual check needs -BaseUrl https://corstar.com (the live site, view only) or the published branch.',
   blockHosts => [qw(web3forms.com googletagmanager.com google-analytics.com analytics.google.com doubleclick.net hs-scripts.com hs-analytics.net hs-banner.com hscollectedforms.net hsforms.com hsforms.net hubspot.com hubapi.com usemessages.com hs-sites.com beyondtrustcloud.com)],
   scenarios => [
     { name => 'p4-live-booking-after-reject', url => 'consultation.html', width => 1440, height => 900, dpr => 1, reducedMotion => $T, waitMs => 1500,

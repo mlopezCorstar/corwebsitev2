@@ -459,6 +459,12 @@
   color: var(--c-gray-900);
 }
 .hero__headline-line { display: block; white-space: nowrap; }
+/* At the 40px floor of --text-hero, "Empower Your Business" is ~440px wide,
+   and .hero clips overflow, so below ~480px the line was cut off ("Busi").
+   Let it wrap on phones; wider screens keep the single line. */
+@media (max-width: 520px) {
+  .hero__headline-line { white-space: normal; }
+}
 .hero__headline em {
   font-style: italic;
   color: var(--c-royal);

@@ -1,5 +1,5 @@
 {
-  "_about" : "Opt-in live check: rejects optional cookies, then presses \"Load the scheduler\" and lets Microsoft Bookings load for real. Nothing inside the scheduler is touched, so no appointment is created. Analytics, HubSpot, Web3Forms and BeyondTrust stay blocked. Review requestHosts / thirdPartyResponses in the output and the screenshot.",
+  "_about" : "Opt-in live check: rejects optional cookies, then presses \"Load the scheduler\" and lets Microsoft Bookings load for real. Nothing inside the scheduler is touched, so no appointment is created. Analytics, HubSpot, Web3Forms and BeyondTrust stay blocked. Review requestHosts / thirdPartyResponses in the output and the screenshot. Microsoft refuses to show the scheduler inside a page served from 127.0.0.1 (grey frame, and a csp.microsoft.com report in requestHosts) for main and the branch alike; the service list only renders on the corstar.com origin, so the visual check needs -BaseUrl https://corstar.com (the live site, view only) or the published branch.",
   "blockHosts" : [
     "web3forms.com",
     "googletagmanager.com",
