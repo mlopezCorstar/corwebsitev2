@@ -1,0 +1,153 @@
+{
+  "_about": "Service taxonomy. Each service has a stable id (used by ?service=<id> on contact links and in the lead's service_interest field), the page that describes it, and the group it belongs to in navigation. Optional navLabel is a shorter label for menus and the footer. Do not rename ids: they are stored with leads.",
+  "groups": [
+    { "id": "managed-it", "label": "Managed IT & Help Desk", "page": "services/managed-it-services.html" },
+    { "id": "ai", "label": "AI Deployment & Management", "page": "services/ai-security.html" },
+    { "id": "security", "label": "Cybersecurity & Compliance", "page": "services/cybersecurity.html" },
+    { "id": "cloud", "label": "Cloud & Microsoft 365", "page": "services/cloud-solutions.html" },
+    { "id": "backup", "label": "Backup & Disaster Recovery", "page": "services/business-continuity.html" },
+    { "id": "infrastructure", "label": "Structured Cabling & Infrastructure", "page": "services/structured-cabling.html" },
+    { "id": "projects", "label": "IT Project Management", "page": "services/it-support.html" }
+  ],
+  "services": [
+    {
+      "id": "managed-it",
+      "group": "managed-it",
+      "name": "Managed IT Services",
+      "page": "services/managed-it-services.html",
+      "icon": "\ud83d\udda5\ufe0f",
+      "summary": "One accountable partner for monitoring, maintenance, security, and help desk support across your technology."
+    },
+    {
+      "id": "small-business-it",
+      "group": "managed-it",
+      "name": "Small Business IT",
+      "page": "services/it-solutions-small-business.html",
+      "icon": "\ud83c\udfea",
+      "summary": "Managed IT, cybersecurity, cloud, and help desk support sized for growing small businesses."
+    },
+    {
+      "id": "remote-office-support",
+      "group": "managed-it",
+      "name": "Remote Office Support",
+      "page": "services/remote-office-support.html",
+      "icon": "\ud83c\udfe2",
+      "summary": "Fast, secure help for employees and devices working beyond your main office."
+    },
+    {
+      "id": "ai-deployment",
+      "group": "ai",
+      "name": "AI Deployment & Management",
+      "page": "services/ai-security.html",
+      "icon": "\ud83e\udd16",
+      "summary": "Governed AI access, shadow AI eliminated, and your data kept inside the boundary."
+    },
+    {
+      "id": "cybersecurity",
+      "group": "security",
+      "name": "Cybersecurity",
+      "page": "services/cybersecurity.html",
+      "icon": "\ud83d\udd12",
+      "summary": "Security controls that are monitored, tested, and documented, and mapped to the regulations you answer to."
+    },
+    {
+      "id": "managed-security",
+      "group": "security",
+      "name": "Managed Security Services",
+      "page": "services/managed-security.html",
+      "icon": "\ud83d\udee1\ufe0f",
+      "summary": "Ongoing threat monitoring, endpoint protection, and incident response across endpoints, email, network, and identity."
+    },
+    {
+      "id": "penetration-testing",
+      "group": "security",
+      "name": "Penetration & Vulnerability Testing",
+      "page": "services/penetration-vulnerability-testing.html",
+      "icon": "\ud83d\udd0d",
+      "summary": "Find weaknesses before attackers do with focused testing and prioritized remediation guidance."
+    },
+    {
+      "id": "compliance",
+      "group": "security",
+      "name": "Compliance",
+      "page": "services/compliance.html",
+      "icon": "\ud83d\udccb",
+      "summary": "Turn compliance requirements into practical controls, clear documentation, and repeatable routines."
+    },
+    {
+      "id": "data-compliance",
+      "group": "security",
+      "name": "Data Compliance",
+      "page": "services/data-compliance.html",
+      "icon": "\ud83d\uddc2\ufe0f",
+      "summary": "Technical controls and documentation to support HIPAA, NY DFS Cybersecurity, and SOC 2 obligations."
+    },
+    {
+      "id": "cloud-solutions",
+      "group": "cloud",
+      "name": "Cloud Solutions",
+      "page": "services/cloud-solutions.html",
+      "icon": "\u2601\ufe0f",
+      "summary": "Microsoft 365 migrations, Azure infrastructure, and cloud backup planned for minimal downtime."
+    },
+    {
+      "id": "cloud-migration",
+      "group": "cloud",
+      "name": "Cloud Migration",
+      "page": "services/cloud-migration.html",
+      "icon": "\ud83d\udce6",
+      "summary": "Plan and execute secure cloud migrations with solutions matched to the way your team works."
+    },
+    {
+      "id": "microsoft-365",
+      "group": "cloud",
+      "name": "Microsoft 365 Support",
+      "page": "services/microsoft-365-support.html",
+      "icon": "\ud83d\udce7",
+      "summary": "Setup, migration, daily administration, and security hardening for Microsoft 365, Teams, and SharePoint."
+    },
+    {
+      "id": "disaster-recovery",
+      "group": "backup",
+      "name": "Disaster Recovery (BCDR)",
+      "page": "services/business-continuity.html",
+      "icon": "\ud83d\udd04",
+      "summary": "Documented and tested recovery plans that keep essential operations moving through disruption."
+    },
+    {
+      "id": "backup-management",
+      "group": "backup",
+      "name": "Backup & Storage Management",
+      "navLabel": "Backup & Storage",
+      "page": "services/backup-data-recovery.html",
+      "icon": "\ud83d\udcbe",
+      "summary": "Reliable backups, managed storage, and tested recovery for your critical business data."
+    },
+    {
+      "id": "structured-cabling",
+      "group": "infrastructure",
+      "name": "Structured Cabling",
+      "page": "services/structured-cabling.html",
+      "icon": "\ud83d\udd0c",
+      "summary": "Design, installation, and certification of Cat6, fiber, and data rack infrastructure for offices and commercial spaces."
+    },
+    {
+      "id": "network-assessment",
+      "group": "infrastructure",
+      "name": "Network Assessment and Optimization",
+      "navLabel": "Network Assessments",
+      "page": "services/network-security.html",
+      "icon": "\ud83c\udf10",
+      "summary": "Identify bottlenecks, reliability gaps, and practical improvements across your network."
+    },
+    {
+      "id": "it-project-management",
+      "group": "projects",
+      "name": "IT Project Management & Implementation",
+      "navLabel": "IT Project Management",
+      "page": "services/it-support.html",
+      "icon": "\ud83d\udd27",
+      "summary": "Structured planning and hands-on implementation for technology changes from start to finish."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "_about": "Industries served. Order is the display order in navigation, the footer and the Industries hub. Optional navLabel is a shorter label for menus and the footer.",
+  "industries": [
+    {
+      "id": "construction",
+      "name": "Architecture + Construction",
+      "page": "industries/construction-firms.html",
+      "icon": "\ud83c\udfd7\ufe0f",
+      "summary": "Secure, reliable IT for project teams and job-site connectivity."
+    },
+    {
+      "id": "family-offices",
+      "name": "Family Offices",
+      "page": "industries/family-offices.html",
+      "icon": "\ud83d\udd10",
+      "summary": "Private, controlled technology environments for sensitive information."
+    },
+    {
+      "id": "financial-services",
+      "name": "Financial Services",
+      "page": "industries/financial-services.html",
+      "icon": "\ud83c\udfe6",
+      "summary": "Security, continuity, and compliance support for financial teams."
+    },
+    {
+      "id": "healthcare",
+      "name": "Healthcare",
+      "page": "industries/healthcare.html",
+      "icon": "\ud83c\udfe5",
+      "summary": "HIPAA-compliant IT, EHR uptime, and PHI protection."
+    },
+    {
+      "id": "insurance",
+      "name": "Insurance",
+      "page": "industries/insurance.html",
+      "icon": "\ud83d\udee1\ufe0f",
+      "summary": "Resilient systems, secure client data, and practical IT support."
+    },
+    {
+      "id": "legal",
+      "name": "Legal Services",
+      "navLabel": "Legal",
+      "page": "industries/legal.html",
+      "icon": "\u2696\ufe0f",
+      "summary": "Data protection, privilege-safe backups, and secure document management."
+    },
+    {
+      "id": "owner-operator",
+      "name": "Owner Operator Businesses",
+      "page": "industries/owner-operator-businesses.html",
+      "icon": "\ud83e\uddf0",
+      "summary": "Practical, responsive IT support for businesses built around their owners."
+    },
+    {
+      "id": "professional-services",
+      "name": "Professional Services",
+      "page": "industries/professional-services.html",
+      "icon": "\ud83c\udfe2",
+      "summary": "Technology management for productive, protected client-service teams."
+    },
+    {
+      "id": "real-estate",
+      "name": "Real Estate",
+      "page": "industries/real-estate.html",
+      "icon": "\ud83c\udfd8\ufe0f",
+      "summary": "Secure collaboration, connectivity, and data protection."
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "name": "home-desktop",
+    "url": "/",
+    "width": 1440, "height": 900,
+    "checks": {
+      "overflowX": "document.documentElement.scrollWidth > window.innerWidth",
+      "h1": "document.querySelector('h1').textContent.replace(/\\s+/g,' ').trim()",
+      "headerLinks": "[...document.querySelectorAll('header a')].map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href')).join(' | ')",
+      "heroCtas": "[...document.querySelectorAll('.hero a.btn')].map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href')).join(' | ')",
+      "mainCtasToContact": "[...document.querySelectorAll('main a.btn')].filter(a => /contact|consultation/.test(a.getAttribute('href'))).map(a => a.textContent.trim() + ' -> ' + a.getAttribute('href')).join(' | ')"
+    }
+  },
+  {
+    "name": "home-mobile",
+    "url": "/",
+    "width": 375, "height": 812, "mobile": true,
+    "checks": {
+      "overflowX": "document.documentElement.scrollWidth > window.innerWidth",
+      "menuToggleVisible": "getComputedStyle(document.querySelector('.nav__toggle')).display !== 'none'",
+      "remoteSupportReachable": "!!document.querySelector('.nav__cta-mobile a[href$=\"remote-support.html\"]')"
+    }
+  },
+  {
+    "name": "home-mobile-menu-open",
+    "url": "/",
+    "width": 375, "height": 812, "mobile": true,
+    "steps": [
+      "document.querySelector('[data-consent=\"reject\"], .consent-banner button:last-child') && document.querySelector('.consent-banner button:last-child').click(); 'rejected'",
+      "document.querySelector('.nav__toggle').click(); 'menu opened'"
+    ],
+    "checks": {
+      "menuItems": "[...document.querySelectorAll('#nav-menu > li')].map(li => (li.querySelector('button, a') || {}).textContent.trim()).join(' | ')"
+    }
+  },
+  {
+    "name": "home-no-javascript",
+    "url": "/",
+    "width": 1440, "height": 900,
+    "javascript": false,
+    "checks": {
+      "staticServiceMenu": "[...document.querySelectorAll('.nav__item--has-dropdown')].map(li => li.querySelector('button').textContent.trim() + ': ' + li.querySelectorAll('.nav__dropdown a').length).join(' | ')",
+      "headerButton": "document.querySelector('.nav__cta .btn').textContent.trim()"
+    }
+  },
+  {
+    "name": "services-hub-mobile",
+    "url": "/services/index.html",
+    "width": 375, "height": 812, "mobile": true,
+    "checks": {
+      "overflowX": "document.documentElement.scrollWidth > window.innerWidth",
+      "cards": "document.querySelectorAll('main .card h3, main .card h2').length"
+    }
+  },
+  {
+    "name": "contact-mobile",
+    "url": "/contact.html",
+    "width": 375, "height": 812, "mobile": true,
+    "checks": {
+      "overflowX": "document.documentElement.scrollWidth > window.innerWidth",
+      "bookingLink": "!!document.querySelector('main a[href*=\"consultation\"]')",
+      "formFields": "[...document.querySelectorAll('form.contact-form [name]')].map(e => e.name).join(',')"
+    }
+  },
+  {
+    "name": "consultation-no-decision",
+    "url": "/consultation.html",
+    "width": 1440, "height": 900,
+    "checks": {
+      "iframeLoaded": "!!document.querySelector('.consent-embed iframe')",
+      "placeholderVisible": "!document.querySelector('.consent-embed__placeholder').hidden"
+    }
+  },
+  {
+    "name": "consultation-reject-then-load-once",
+    "url": "/consultation.html",
+    "width": 1440, "height": 900,
+    "steps": [
+      "(() => { const b = [...document.querySelectorAll('button')].find(x => /reject optional/i.test(x.textContent)); if (b) { b.click(); return 'rejected'; } return 'no reject button'; })()",
+      "(() => { const b = document.querySelector('[data-consent=\"load-once\"]'); if (b) { b.click(); return 'load once clicked'; } return 'no load-once button'; })()"
+    ],
+    "waitMs": 2500,
+    "checks": {
+      "iframeLoaded": "!!document.querySelector('.consent-embed iframe')",
+      "savedConsent": "localStorage.getItem('corstar_consent_v1')"
+    }
+  },
+  {
+    "name": "remote-support-mobile",
+    "url": "/remote-support.html",
+    "width": 375, "height": 812, "mobile": true,
+    "checks": {
+      "overflowX": "document.documentElement.scrollWidth > window.innerWidth",
+      "h1": "document.querySelector('h1').textContent.replace(/\\s+/g,' ').trim()"
+    }
+  }
+]

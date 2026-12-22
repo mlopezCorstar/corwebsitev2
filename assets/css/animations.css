@@ -57,6 +57,17 @@
   animation: fadeIn 0.6s var(--ease-out) both;
 }
 
+/* ── No JavaScript: nothing will reveal these, so never hide them ── */
+@media (scripting: none) {
+  .animate,
+  .animate--slide-left,
+  .animate--scale {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ── Reduced motion: kill everything ── */
 @media (prefers-reduced-motion: reduce) {
   .animate,

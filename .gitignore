@@ -11,3 +11,6 @@ implementation_plan.md
 walkthrough.md
 *~
 *.log
+
+# Internal project notes and audit output: kept outside this public repository
+/docs/

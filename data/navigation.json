@@ -1,0 +1,56 @@
+{
+  "_about": "Header and footer navigation. Links are site-root paths without a leading slash; the build adds the right prefix per page. A menu item can reference {\"service\": id}, {\"group\": id} or {\"industry\": id} from the other data files, with an optional \"label\" override. {\"expand\": \"services\"} or {\"expand\": \"industries\"} lists every record in data order, so a new service or industry appears without editing this file. \"track\" adds a data-cta attribute that assets/js/leads.js reports as the cta_id of a consent-gated cta_click event.",
+  "header": {
+    "items": [
+      { "label": "About", "href": "about.html" },
+      {
+        "label": "Industries",
+        "id": "industries",
+        "lead": { "label": "All Industries", "href": "industries/index.html" },
+        "items": [ { "expand": "industries" } ]
+      },
+      {
+        "label": "Services",
+        "id": "services",
+        "lead": { "label": "All Services", "href": "services/index.html" },
+        "items": [ { "expand": "groups" } ]
+      },
+      {
+        "label": "Resources",
+        "id": "resources",
+        "items": [
+          { "label": "IT Freq. Asked Questions", "href": "faq.html" },
+          { "label": "What is an IT MSP", "href": "resources/what-is-it-msp.html" }
+        ]
+      },
+      { "label": "Contact", "href": "contact.html", "track": "header_contact" }
+    ],
+    "cta": [
+      { "label": "Schedule a Consultation", "href": "consultation.html", "style": "primary", "track": "header_consultation" },
+      { "label": "Remote Support", "href": "remote-support.html", "style": "secondary", "track": "header_remote_support" }
+    ]
+  },
+  "footer": {
+    "services": [
+      { "label": "All Services", "href": "services/index.html" },
+      { "expand": "services" }
+    ],
+    "industries": [
+      { "label": "All Industries", "href": "industries/index.html" },
+      { "expand": "industries" }
+    ],
+    "resources": [
+      { "label": "IT Freq. Asked Questions", "href": "faq.html" },
+      { "label": "What is an IT MSP", "href": "resources/what-is-it-msp.html" },
+      { "label": "About Us", "href": "about.html" },
+      { "label": "Contact", "href": "contact.html", "track": "footer_contact" },
+      { "label": "Schedule a Consultation", "href": "consultation.html", "track": "footer_consultation" }
+    ],
+    "remoteSupportTrack": "footer_remote_support",
+    "legal": [
+      { "label": "Privacy Policy", "href": "privacy-policy.html" },
+      { "label": "Cookie Policy", "href": "cookie-policy.html" },
+      { "label": "Terms of Service", "href": "terms-of-service.html" }
+    ]
+  }
+}

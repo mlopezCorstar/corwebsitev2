@@ -25,6 +25,7 @@
 .nav__inner > nav { min-width: 0; }
 .nav__logo {
   display: flex;
+  flex-shrink: 0;            /* never squash the logo when the header is tight */
   align-items: center;
   text-decoration: none;
   font-family: var(--font-head);
@@ -153,15 +154,18 @@
   padding-bottom: var(--sp-2);
 }
 
-.nav__cta { flex-shrink: 0; }
-.nav__cta .btn--sm {
-  min-width: 190px;
-  padding-inline: var(--sp-4);
+.nav__cta {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
+.nav__cta .btn--sm { padding-inline: var(--sp-4); }
 
 /* Mobile toggle */
 .nav__toggle {
   display: none;
+  order: 1;                  /* first in the source for keyboard order, last on screen */
   flex-direction: column;
   gap: 5px;
   width: 32px;
@@ -184,8 +188,9 @@
 /* Keep the mobile CTA hidden until the compact menu is opened. */
 .nav__cta-mobile { display: none; }
 
-/* Switch to the compact navigation before the desktop CTA can overflow. */
-@media (max-width: 960px) {
+/* Switch to the compact navigation before the desktop links and the two
+   header buttons can collide. Measured: the full header needs about 1,145px. */
+@media (max-width: 1180px) {
   .nav__toggle { display: flex; }
 
   .nav__links {
@@ -250,11 +255,57 @@
   .nav__dropdown a { white-space: normal; }
 
   .nav__cta { display: none; }
-  .nav__cta-mobile { display: block; margin-top: var(--sp-5); }
-  /* `.nav__links a` outranks `.btn--primary`, so restore the button's own colour. */
-  .nav__cta-mobile .btn--primary,
-  .nav__cta-mobile .btn--primary:hover { color: var(--c-white); }
+  .nav__cta-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    margin-top: var(--sp-5);
+  }
+  /* `.nav__links a` (and its hover/current-page state) outranks the button
+     colours, so restore them with a more specific selector. */
+  .nav__links .nav__cta-mobile .btn--primary,
+  .nav__links .nav__cta-mobile .btn--primary:hover { color: var(--c-white); }
+  .nav__links .nav__cta-mobile .btn--secondary,
+  .nav__links .nav__cta-mobile .btn--secondary:hover { color: var(--c-royal); }
+  .nav__links .nav__cta-mobile .btn {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   .nav__cta-mobile .btn { width: 100%; justify-content: center; }
+}
+
+/* Escape hides a menu that hover or keyboard focus opened (WCAG 1.4.13).
+   main.js removes the class once the pointer and focus have left the item. */
+.nav__item--has-dropdown.is-dismissed > .nav__dropdown:not(.is-open) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (max-width: 1180px) {
+  .nav__item--has-dropdown.is-dismissed > .nav__dropdown:not(.is-open) { display: none; }
+}
+
+/* Without JavaScript the menu button cannot open the compact menu, so the
+   links sit in the page flow instead, every group expanded. The header stops
+   being sticky in that case so the longer list never covers the page. */
+@media (max-width: 1180px) and (scripting: none) {
+  .nav { position: relative; }
+  .nav__inner { flex-wrap: wrap; }
+  .nav__inner > nav { order: 2; flex-basis: 100%; }
+  .nav__toggle { display: none; }
+  .nav__links {
+    display: flex;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0 0 var(--sp-4);
+    border-bottom: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .nav__dropdown { display: block; }
 }
 
 
@@ -333,14 +384,18 @@
   border-color: var(--c-white);
   text-decoration: none;
 }
-/* Ghost buttons sit on light interior page-heroes — render as outlined blue */
+/* Ghost buttons sit on light interior page-heroes — render as outlined blue.
+   The cookie banner is white too: without this its "Choose Settings" button
+   was white on white and could not be seen. */
 .page-hero .btn--ghost,
-.hero .btn--ghost {
+.hero .btn--ghost,
+.consent-banner .btn--ghost {
   color: var(--c-royal);
   border-color: var(--c-royal);
 }
 .page-hero .btn--ghost:hover,
-.hero .btn--ghost:hover {
+.hero .btn--ghost:hover,
+.consent-banner .btn--ghost:hover {
   background: var(--on-light-royal);
   color: var(--c-royal);
   border-color: var(--c-royal);
@@ -404,6 +459,12 @@
   color: var(--c-gray-900);
 }
 .hero__headline-line { display: block; white-space: nowrap; }
+/* At the 40px floor of --text-hero, "Empower Your Business" is ~440px wide,
+   and .hero clips overflow, so below ~480px the line was cut off ("Busi").
+   Let it wrap on phones; wider screens keep the single line. */
+@media (max-width: 520px) {
+  .hero__headline-line { white-space: normal; }
+}
 .hero__headline em {
   font-style: italic;
   color: var(--c-royal);
@@ -475,6 +536,15 @@
 /* ══════════════════════════════════════════
    MEDIA — inline photography
 ══════════════════════════════════════════ */
+/* <picture> only chooses the file (WebP size from srcset, JPEG fallback). It
+   generates no box, so the <img> inside stays the grid item, the absolutely
+   positioned layer or the block it was before, and every rule keyed to the
+   img's class keeps working. Its <source> children must not become empty grid
+   items either (that added row gaps on the services hub); hiding them does not
+   affect which file the browser picks. */
+picture { display: contents; }
+picture > source { display: none; }
+
 .media-block {
   display: block;
   width: 100%;
@@ -579,9 +649,36 @@
       linear-gradient(to bottom, transparent 0%, var(--c-gray-900) 9%,
                       var(--c-gray-900) 91%, transparent 100%);
   }
-  /* Rows 5–7: right of the final six service cards. */
-  .services-layout__media--b { grid-row: 5 / span 3; }
+  /* Rows 5–8: right of the later service cards (17 cards fill rows 1–9). */
+  .services-layout__media--b { grid-row: 5 / span 4; }
 }
+
+/* Service group shown above each card title on the services hub. */
+.card__group {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-royal);
+}
+
+/* Checked list of what a service or industry engagement includes.
+   (Was repeated in an inline <style> on 26 pages.) */
+.includes-list { list-style: none; padding: 0; margin: 0; }
+.includes-list li {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--c-gray-100);
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+}
+.includes-list li::before { content: '✓'; color: var(--c-royal); font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+
+/* Two short explanatory blocks side by side in a page's intro column. */
+.explainer h3 { margin-top: var(--sp-6); }
+.explainer h3:first-child { margin-top: 0; }
 
 .footer__col .footer__title > a {
   color: inherit;
@@ -660,6 +757,22 @@
   .badge-strip__rule {
     height: 32px;
   }
+}
+/* On a phone the three-across row left each partner mark about 90px wide, which
+   shrank the OpenAI lockup's lettering to 9px. The Women-Owned mark keeps the top
+   row; the two partner marks share the row below. The flat OpenAI lockup gets
+   the wider column because its height comes only from its width. */
+@media (max-width: 520px) {
+  .badge-strip__inner {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: "featured featured" "left right";
+    row-gap: var(--sp-5);
+    column-gap: var(--sp-4);
+  }
+  .badge-strip__rule { display: none; }
+  .badge-strip__logo--featured { grid-area: featured; justify-self: center; width: auto; }
+  .badge-strip__logo:first-child { grid-area: left; }
+  .badge-strip__logo--compact { grid-area: right; height: auto; }
 }
 
 
@@ -922,6 +1035,17 @@
   letter-spacing: 0;
   opacity: 0.8;
 }
+/* The same card on a light section (the Small Business page): it used to keep
+   the white text above and could not be read. Draw it like a standard card. */
+.section:not(.section--dark) .testimonial {
+  background: var(--c-white);
+  border-color: var(--c-outline-variant);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.section:not(.section--dark) .testimonial__quote,
+.section:not(.section--dark) .testimonial__author { color: var(--c-gray-900); }
+.section:not(.section--dark) .testimonial__company { color: var(--c-gray-600); opacity: 1; }
 
 
 /* ══════════════════════════════════════════
@@ -998,6 +1122,11 @@
 .accordion__panel.is-open {
   max-height: 1000px;
   padding: 0 var(--sp-6) var(--sp-6);
+}
+/* Without JavaScript the buttons cannot open answers, so show them all. */
+@media (scripting: none) {
+  .accordion__panel { max-height: none; padding: 0 var(--sp-6) var(--sp-6); }
+  .accordion__icon { display: none; }
 }
 
 
@@ -1093,6 +1222,16 @@
   border-color: var(--c-danger-border);
   background: var(--c-danger-bg);
   color: var(--c-danger);
+}
+/* "Requesting a quote for …" — filled in by assets/js/leads.js from ?service=&intent= */
+.form__context {
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-3) var(--sp-4);
+  border-left: 3px solid var(--c-royal);
+  border-radius: var(--radius);
+  background: var(--c-royal-tint);
+  color: var(--c-gray-700);
+  font-size: var(--text-sm);
 }
 .contact-form button[disabled] {
   cursor: wait;

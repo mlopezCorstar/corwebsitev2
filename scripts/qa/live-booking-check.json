@@ -1,0 +1,51 @@
+{
+  "_about" : "Opt-in live check: rejects optional cookies, then presses \"Load the scheduler\" and lets Microsoft Bookings load for real. Nothing inside the scheduler is touched, so no appointment is created. Analytics, HubSpot, Web3Forms and BeyondTrust stay blocked. Review requestHosts / thirdPartyResponses in the output and the screenshot. Microsoft refuses to show the scheduler inside a page served from 127.0.0.1 (grey frame, and a csp.microsoft.com report in requestHosts) for main and the branch alike; the service list only renders on the corstar.com origin, so the visual check needs -BaseUrl https://corstar.com (the live site, view only) or the published branch.",
+  "blockHosts" : [
+    "web3forms.com",
+    "googletagmanager.com",
+    "google-analytics.com",
+    "analytics.google.com",
+    "doubleclick.net",
+    "hs-scripts.com",
+    "hs-analytics.net",
+    "hs-banner.com",
+    "hscollectedforms.net",
+    "hsforms.com",
+    "hsforms.net",
+    "hubspot.com",
+    "hubapi.com",
+    "usemessages.com",
+    "hs-sites.com",
+    "beyondtrustcloud.com"
+  ],
+  "scenarios" : [
+    {
+      "allowConsoleErrors" : true,
+      "checks" : {
+        "analyticsConsent" : "window.CorstarConsent.get('analytics')",
+        "frameLoaded" : "(function(){var e=performance.getEntriesByType('resource').filter(function(r){return r.initiatorType==='iframe'&&/outlook\\.office\\.com\\/book/.test(r.name)});return e.length?(e[0].responseStatus||'loaded'):'no entry'})()",
+        "iframeHost" : "(function(){var i=document.querySelector('.consultation-frame iframe');return i?new URL(i.src).host:null})()",
+        "noAnalyticsScript" : "!document.querySelector('script[src*=\"googletagmanager\"], script[src*=\"hs-scripts\"]')",
+        "savedChoiceUnchanged" : "JSON.stringify(localStorage) === window.__saved"
+      },
+      "dpr" : 1,
+      "expect" : {
+        "analyticsConsent" : false,
+        "iframeHost" : "outlook.office.com",
+        "noAnalyticsScript" : true,
+        "savedChoiceUnchanged" : true
+      },
+      "height" : 900,
+      "name" : "p4-live-booking-after-reject",
+      "reducedMotion" : true,
+      "steps" : [
+        "document.querySelector('[data-consent=\"reject\"]').click(); window.__saved = JSON.stringify(localStorage); true",
+        "document.querySelector('[data-consent=\"load-once\"]').click(); true",
+        "new Promise(function(r){setTimeout(function(){var f=document.querySelector('.consultation-frame iframe');if(f)f.scrollIntoView({block:'start'});r(true)},12000)})"
+      ],
+      "url" : "consultation.html",
+      "waitMs" : 1500,
+      "width" : 1440
+    }
+  ]
+}
