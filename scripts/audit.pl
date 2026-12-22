@@ -8,7 +8,7 @@
 #     DIR/link-check.tsv       every broken internal link or asset reference
 #     DIR/repeated-copy.tsv    paragraphs reused on 3+ pages (boilerplate signal)
 #     DIR/summary.md           counts and the most important findings
-#   Default DIR is docs/baseline. Read-only: it never edits site files.
+#   Default DIR is docs/baseline, which git ignores. Read-only: it never edits site files.
 use strict;
 use warnings;
 use utf8;

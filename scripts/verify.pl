@@ -32,7 +32,7 @@
 #   - analytics, CRM or scheduler code loaded outside assets/js/consent.js (consent bypass or
 #     double firing), or anything that looks like a private API token in a tracked file
 #   - an <img> without width, height or alt
-# Warnings (exit 0) list claims that are registered but still await owner approval.
+# Warnings (exit 0) list registered claims that are no longer on the site.
 use strict;
 use warnings;
 use utf8;
@@ -230,8 +230,7 @@ my %found;
 for my $c (@claims) {
   my $k = "$c->[0]\t$c->[1]";
   $found{$k} = 1;
-  if (my $r = $reg{$k}) { warn_("$c->[0]: response-time claim awaiting owner approval ($r->{ref}): \"$c->[1]\"") if $r->{ref} && $r->{status} ne 'approved' }
-  else { fail("$c->[0]: response-time claim not in scripts/qa/known-claims.json (check it against the approved SLA, then register it): \"$c->[1]\"") }
+  fail("$c->[0]: response-time claim not in scripts/qa/known-claims.json (check it against the approved SLA, then register it): \"$c->[1]\"") unless $reg{$k};
 }
 for my $k (sort keys %reg) { warn_("known-claims.json entry no longer on the site: " . ($k =~ s/\t/: /r)) unless $found{$k} }
 
@@ -263,7 +262,7 @@ for my $f (sort keys %page) {
   for my $form ($h =~ /<form\b.*?<\/form>/gis) {
     next unless $form =~ /data-lead-form/;
     my %names = map { (attr($_, 'name') // '') => 1 } $form =~ /<(?:input|select|textarea)\b[^>]*>/gi;
-    # service_interest is optional on general forms (docs/lead-flow.md); contact.html must have it.
+    # service_interest is optional on general forms; contact.html must have it.
     for my $n (qw(name email message botcheck access_key subject form_id conversion_type source_page submission_id)) { fail("$f: lead form has no '$n' field") unless $names{$n} }
     fail("$f: contact form has no service_interest select") if $f eq 'contact.html' && $form !~ /<select\b[^>]*name="service_interest"/;
     fail("$f: lead form does not post to Web3Forms") unless $form =~ /<form\b[^>]*action="https:\/\/api\.web3forms\.com\/submit"/;

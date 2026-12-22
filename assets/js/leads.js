@@ -1,5 +1,5 @@
 /* leads.js — contextual contact routing, lead context for the Web3Forms
-   forms, and consent-gated conversion events. Contract: docs/lead-flow.md.
+   forms, and consent-gated conversion events.
 
    Privacy rules this file keeps:
    - It stores nothing: no cookies, localStorage or sessionStorage.
@@ -12,7 +12,7 @@
    - Event parameters are ids and site paths, never what a visitor typed.
    - A scheduler load is reported as an intent signal only. There is no
      booking_confirmed event: a confirmed booking can only come from an
-     authorized Microsoft Bookings integration (see docs/lead-flow.md). */
+     authorized Microsoft Bookings integration. */
 (function () {
   'use strict';
   if (window.CorstarLeads) return;              // never initialise twice
