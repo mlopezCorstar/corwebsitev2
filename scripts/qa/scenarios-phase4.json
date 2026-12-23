@@ -3310,20 +3310,19 @@
     },
     {
       "checks" : {
-        "badgeArt" : "Array.prototype.map.call(document.querySelectorAll('img[src*=badge-]'),function(i){var r=i.getBoundingClientRect(),nr=i.naturalWidth/i.naturalHeight,w=r.width,h=r.height;if(getComputedStyle(i).objectFit==='contain'){if(w/h>nr){w=h*nr}else{h=w/nr}}return i.getAttribute('src').split('/').pop()+' '+Math.round(w)+'x'+Math.round(h)})",
-        "badgeLetteringReadable" : "Array.prototype.every.call(document.querySelectorAll('img[src*=badge-]'),function(i){var r=i.getBoundingClientRect(),nr=i.naturalWidth/i.naturalHeight,w=r.width,h=r.height;if(w/h>nr){w=h*nr}else{h=w/nr}return h>=14})",
-        "badgesInView" : "(function(){var a=document.querySelectorAll('img[src*=badge-]');return Array.prototype.every.call(a,function(i){var r=i.getBoundingClientRect();return r.left>=0&&r.right<=document.documentElement.clientWidth})})()",
-        "badgesKeepShape" : "Array.prototype.every.call(document.querySelectorAll('img[src*=badge-]'),function(i){var r=i.getBoundingClientRect();if(!(i.hasAttribute('width')&&i.hasAttribute('height')&&r.height>0&&i.naturalWidth>0))return false;if(getComputedStyle(i).objectFit==='contain')return true;return Math.abs(r.width/r.height - i.naturalWidth/i.naturalHeight) < 0.05})",
         "cabling" : "(document.querySelector('img[src*=cabling1]')||{}).currentSrc ? document.querySelector('img[src*=cabling1]').currentSrc.split('/').pop() : 'not loaded'",
-        "heroRequests" : "performance.getEntriesByType('resource').filter(function(r){return /home1/.test(r.name)}).length"
+        "heroRequests" : "performance.getEntriesByType('resource').filter(function(r){return /home1/.test(r.name)}).length",
+        "ownershipInView" : "(function(){var r=document.querySelector('.badge-strip__text').getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=document.documentElement.clientWidth})()",
+        "ownershipText" : "(document.querySelector('.badge-strip__text')||{textContent:''}).textContent.replace(/\\s+/g,' ').trim()",
+        "partnerMarks" : "document.querySelectorAll('img[src*=badge-]').length"
       },
       "dpr" : 3,
       "expect" : {
-        "badgeLetteringReadable" : true,
-        "badgesInView" : true,
-        "badgesKeepShape" : true,
         "cabling" : "cabling1-2400.webp",
-        "heroRequests" : 0
+        "heroRequests" : 0,
+        "ownershipInView" : true,
+        "ownershipText" : "Women-Owned Business",
+        "partnerMarks" : 0
       },
       "height" : 812,
       "mobile" : true,
@@ -3331,7 +3330,7 @@
       "noCache" : true,
       "reducedMotion" : true,
       "steps" : [
-        "new Promise(function(r){document.querySelectorAll('img[src*=badge-]').forEach(function(b){b.loading='eager'});var i=document.querySelector('img[src*=cabling1]');i.loading='eager';i.scrollIntoView();setTimeout(function(){r(true)},1500)})"
+        "new Promise(function(r){var i=document.querySelector('img[src*=cabling1]');i.loading='eager';i.scrollIntoView();setTimeout(function(){r(true)},1500)})"
       ],
       "url" : "index.html",
       "width" : 375

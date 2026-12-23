@@ -688,91 +688,25 @@ picture > source { display: none; }
 
 
 /* ══════════════════════════════════════════
-   BADGE STRIP — certifications & partner marks
+   BADGE STRIP — company ownership
 ══════════════════════════════════════════ */
-/* The center Women-Owned mark is the primary affiliation. The surrounding
-   partner marks stay secondary, held off it by a hairline on each side, and the
-   band remains close in height to the statistics strip above it. */
 .badge-strip {
   background: var(--c-surface);
-  padding-block: var(--sp-10);
+  padding-block: var(--sp-8);
   border-bottom: 1px solid var(--c-outline-variant);
 }
-.badge-strip__inner {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-6) clamp(var(--sp-5), 2.5vw, var(--sp-8));
-}
-/* Height drives each mark and width follows its own ratio, so no box is wider
-   than the art inside it. Fixed widths letterboxed each logo by a different
-   amount, which threw the hairlines off-centre. max-width still reins them in
-   as the strip narrows. */
-.badge-strip__logo {
-  width: auto;
-  max-width: min(30vw, 340px);
-  height: 54px;
-  object-fit: contain;
-  display: block;
-  flex: none;
-}
-.badge-strip__logo--featured {
-  max-width: min(22vw, 230px);
-  height: 80px;
-  filter: drop-shadow(0 8px 14px rgba(var(--c-royal-rgb), 0.2));
-}
-/* 22px keeps this very wide, flat lockup at the ~220px it already rendered. */
-.badge-strip__logo--compact {
-  max-width: min(24vw, 240px);
-  height: 22px;
-}
-/* Kept shorter than the mark it flanks so it reads as a tick between logos
-   rather than a full column rule. */
-.badge-strip__rule {
-  width: 1px;
-  height: 48px;
-  flex: none;
-  background: var(--c-outline-variant);
-}
-@media (max-width: 700px) {
-  .badge-strip__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(112px, 1.25fr) auto minmax(0, 1fr);
-    gap: var(--sp-3);
-  }
-  /* The grid columns set the proportions here, so each mark fills its own
-     column and max-width must not fight it. */
-  .badge-strip__logo {
-    width: 100%;
-    max-width: 100%;
-    height: 40px;
-  }
-  .badge-strip__logo--featured {
-    height: 64px;
-  }
-  .badge-strip__logo--compact {
-    height: 26px;
-  }
-  .badge-strip__rule {
-    height: 32px;
-  }
-}
-/* On a phone the three-across row left each partner mark about 90px wide, which
-   shrank the OpenAI lockup's lettering to 9px. The Women-Owned mark keeps the top
-   row; the two partner marks share the row below. The flat OpenAI lockup gets
-   the wider column because its height comes only from its width. */
-@media (max-width: 520px) {
-  .badge-strip__inner {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-areas: "featured featured" "left right";
-    row-gap: var(--sp-5);
-    column-gap: var(--sp-4);
-  }
-  .badge-strip__rule { display: none; }
-  .badge-strip__logo--featured { grid-area: featured; justify-self: center; width: auto; }
-  .badge-strip__logo:first-child { grid-area: left; }
-  .badge-strip__logo--compact { grid-area: right; height: auto; }
+.badge-strip__text {
+  width: fit-content;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-8);
+  border: 2px solid var(--c-royal);
+  border-radius: var(--radius);
+  font-family: var(--font-head);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--c-royal);
 }
 
 
