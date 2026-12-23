@@ -17,6 +17,7 @@
     { "from": "locations/it-support-white-plains-ny.html", "to": "services/it-support.html" },
     { "from": "locations/managed-it-services-yonkers.html", "to": "services/managed-it-services.html" },
     { "from": "locations/nonprofit-it-support-westchester.html", "to": "industries/index.html" },
+    { "from": "staff-augmentation-and-onsite-placement-services/index.html", "to": "services/it-support.html" },
     { "from": "structured-cabling-services/index.html", "to": "services/structured-cabling.html" },
     { "from": "vendor-management/index.html", "to": "services/managed-it-services.html" }
   ]
