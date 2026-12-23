@@ -21,7 +21,7 @@
     { "path": "services/compliance.html", "section": "services", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-12-21", "contentHash": "30314bb4f006a3e5a57d9220905e83aa" },
     { "path": "services/cybersecurity.html", "section": "services", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-12-23", "contentHash": "86bf8261ce85ed5a4f212f90c46ba9f2" },
     { "path": "services/data-compliance.html", "section": "services", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-12-21", "contentHash": "6e69eec1326c8a505bb78a933c6278f6" },
-    { "path": "services/it-solutions-small-business.html", "section": "services", "changefreq": "monthly", "priority": "0.9", "lastmod": "2026-12-23", "contentHash": "a5c6b81b6d38fbb9f801f47c867d8701" },
+    { "path": "services/it-solutions-small-business.html", "section": "services", "changefreq": "monthly", "priority": "0.9", "lastmod": "2026-12-23", "contentHash": "24baeb161bf3e593ef973d24de682761" },
     { "path": "services/it-support.html", "section": "services", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-12-21", "contentHash": "1e3d0ee552b0d1d897b7262a154f240a" },
     { "path": "services/managed-it-services.html", "section": "services", "changefreq": "monthly", "priority": "0.9", "lastmod": "2026-12-23", "contentHash": "c929c22d42401bfdbbbff3921ae2f7a6" },
     { "path": "services/managed-security.html", "section": "services", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-12-21", "contentHash": "e713295c298599482e80c1f3a170db52" },
