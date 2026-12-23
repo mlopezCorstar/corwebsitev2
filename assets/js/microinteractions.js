@@ -96,7 +96,7 @@
         form.dispatchEvent(new CustomEvent('corstar:lead-submitted'));
         form.reset();
         clearValidationState(fields);
-        setFormStatus(status, 'Thanks — your message has been sent. We’ll follow up within one business day.', 'success');
+        setFormStatus(status, 'Thanks — your message has been sent. We’ll follow up soon.', 'success');
       } catch (error) {
         setFormStatus(status, 'We could not send your message. Please try again, email info@corstar.com or call us at (914) 347-2700.', 'error');
       } finally {

@@ -397,15 +397,13 @@ push @sc,
   # ---- responsive images (cache off so each test sees a real choice) ------------------------
   { name => 'p4-img-home-375-no-hero-download', url => 'index.html', width => 375, height => 812, mobile => $T, dpr => 3, noCache => $T, reducedMotion => $T,
     checks => { heroRequests => "performance.getEntriesByType('resource').filter(function(r){return /home1/.test(r.name)}).length",
-                # object-fit: contain letterboxes the art inside its box, so compare the drawn art, not the box.
-                badgesKeepShape => "Array.prototype.every.call(document.querySelectorAll('img[src*=badge-]'),function(i){var r=i.getBoundingClientRect();if(!(i.hasAttribute('width')&&i.hasAttribute('height')&&r.height>0&&i.naturalWidth>0))return false;if(getComputedStyle(i).objectFit==='contain')return true;return Math.abs(r.width/r.height - i.naturalWidth/i.naturalHeight) < 0.05})",
-                badgeArt => "Array.prototype.map.call(document.querySelectorAll('img[src*=badge-]'),function(i){var r=i.getBoundingClientRect(),nr=i.naturalWidth/i.naturalHeight,w=r.width,h=r.height;if(getComputedStyle(i).objectFit==='contain'){if(w/h>nr){w=h*nr}else{h=w/nr}}return i.getAttribute('src').split('/').pop()+' '+Math.round(w)+'x'+Math.round(h)})",
-                # The OpenAI lockup is a single line of lettering: below ~14px tall it is not readable.
-                badgeLetteringReadable => "Array.prototype.every.call(document.querySelectorAll('img[src*=badge-]'),function(i){var r=i.getBoundingClientRect(),nr=i.naturalWidth/i.naturalHeight,w=r.width,h=r.height;if(w/h>nr){w=h*nr}else{h=w/nr}return h>=14})",
-                badgesInView => "(function(){var a=document.querySelectorAll('img[src*=badge-]');return Array.prototype.every.call(a,function(i){var r=i.getBoundingClientRect();return r.left>=0&&r.right<=document.documentElement.clientWidth})})()",
+                # The ownership strip is one line of text.
+                ownershipText => "(document.querySelector('.badge-strip__text')||{textContent:''}).textContent.replace(/\\s+/g,' ').trim()",
+                partnerMarks => "document.querySelectorAll('img[src*=badge-]').length",
+                ownershipInView => "(function(){var r=document.querySelector('.badge-strip__text').getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=document.documentElement.clientWidth})()",
                 cabling => "(document.querySelector('img[src*=cabling1]')||{}).currentSrc ? document.querySelector('img[src*=cabling1]').currentSrc.split('/').pop() : 'not loaded'" },
-    steps => ["new Promise(function(r){document.querySelectorAll('img[src*=badge-]').forEach(function(b){b.loading='eager'});var i=document.querySelector('img[src*=cabling1]');i.loading='eager';i.scrollIntoView();setTimeout(function(){r(true)},1500)})"],
-    expect => { heroRequests => 0, badgesKeepShape => $T, badgeLetteringReadable => $T, badgesInView => $T, cabling => 'cabling1-2400.webp' } },
+    steps => ["new Promise(function(r){var i=document.querySelector('img[src*=cabling1]');i.loading='eager';i.scrollIntoView();setTimeout(function(){r(true)},1500)})"],
+    expect => { heroRequests => 0, ownershipText => 'Women-Owned Business', partnerMarks => 0, ownershipInView => $T, cabling => 'cabling1-2400.webp' } },
   { name => 'p4-img-home-1440', url => 'index.html', width => 1440, height => 900, dpr => 1, noCache => $T, reducedMotion => $T,
     checks => { hero => "document.querySelector('.hero__media').currentSrc.split('/').pop()", heroEager => "!document.querySelector('.hero__media').hasAttribute('loading')",
                 heroPriority => "document.querySelector('.hero__media').getAttribute('fetchpriority')" },
