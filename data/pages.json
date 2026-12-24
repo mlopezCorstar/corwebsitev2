@@ -40,7 +40,7 @@
     { "path": "industries/professional-services.html", "section": "industries", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-12-21", "contentHash": "392339a3559d3d15c3e5431f3a550cd7" },
     { "path": "industries/real-estate.html", "section": "industries", "changefreq": "monthly", "priority": "0.8", "lastmod": "2026-12-21", "contentHash": "403bb5af3afda80fc418f70942aa41bb" },
     { "path": "faq.html", "section": "resources", "changefreq": "monthly", "priority": "0.7", "lastmod": "2026-08-04", "contentHash": "9413ab816064e4601d0cd07ca53aa6f0" },
-    { "path": "resources/what-is-it-msp.html", "section": "resources", "changefreq": "yearly", "priority": "0.8", "lastmod": "2026-12-21", "contentHash": "42315b3957afdca3f7882480224555e6" },
+    { "path": "resources/what-is-it-msp.html", "section": "resources", "changefreq": "yearly", "priority": "0.8", "lastmod": "2026-12-23", "contentHash": "3940632d479e96e2fa0b63b6e8c79255" },
     { "path": "about.html", "section": "company", "changefreq": "yearly", "priority": "0.7", "lastmod": "2026-08-04", "contentHash": "061046e5fa24846e1d7b2b7b323310a5" },
     { "path": "consultation.html", "section": "company", "changefreq": "yearly", "priority": "0.5", "lastmod": "2026-12-21", "contentHash": "9119a510aace79afb254a71322f7ded0" },
     { "path": "contact.html", "section": "company", "changefreq": "yearly", "priority": "0.7", "lastmod": "2026-12-21", "contentHash": "8afaa68809fea35cb0dfc42a93d200a9" },
